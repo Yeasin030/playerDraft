@@ -266,5 +266,37 @@ class AuctionBiddingTest extends TestCase
 
         $this->auctionService->placeBid($this->managerDhaka, $this->playerB1->id);
     }
+
+    /**
+     * Test Reset Auction resets all state safely without transaction errors.
+     */
+    public function test_auction_reset_clears_all_bids_and_restores_state(): void
+    {
+        $this->auctionService->bringPlayerToStage($this->playerA1->id);
+        $this->auctionService->placeBid($this->managerDhaka, $this->playerA1->id);
+        $this->auctionService->sellPlayer($this->playerA1->id);
+
+        $this->assertEquals(1, \App\Models\Bid::count());
+        $this->assertEquals('SOLD', $this->playerA1->fresh()->status);
+        $this->assertEquals(550, $this->teamDhaka->fresh()->spent_budget);
+
+        $this->auctionService->resetAuction();
+
+        $this->assertEquals(0, \App\Models\Bid::count());
+        $this->assertEquals('UPCOMING', $this->playerA1->fresh()->status);
+        $this->assertEquals(0, $this->teamDhaka->fresh()->spent_budget);
+        $this->assertEquals('IDLE', AuctionState::current()->status);
+    }
+
+    /**
+     * Test Reset Auction via HTTP POST /auction/reset as Admin.
+     */
+    public function test_reset_auction_via_http_post(): void
+    {
+        $response = $this->actingAs($this->admin)->post('/auction/reset');
+
+        $response->assertRedirect();
+        $this->assertEquals('IDLE', AuctionState::current()->status);
+    }
 }
 

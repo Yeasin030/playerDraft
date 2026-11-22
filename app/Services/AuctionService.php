@@ -119,8 +119,8 @@ class AuctionService
             $teamsSummary = $this->getTeamsSummary($category);
             $timestamp = now()->toISOString();
 
-            // Broadcast real-time event
-            event(new BidPlaced(
+            // Broadcast real-time event safely
+            $this->safeBroadcast(new BidPlaced(
                 playerId: $player->id,
                 teamId: $team->id,
                 teamName: $team->name,
@@ -183,7 +183,7 @@ class AuctionService
             $playerData = $this->formatPlayerForBroadcast($player);
             $categoryData = $player->category->toArray();
 
-            event(new PlayerStageChanged(
+            $this->safeBroadcast(new PlayerStageChanged(
                 player: $playerData,
                 category: $categoryData,
                 auctionState: $state->toArray(),
@@ -237,7 +237,7 @@ class AuctionService
             $teamsSummary = $this->getTeamsSummary();
             $timestamp = now()->toISOString();
 
-            event(new PlayerSold(
+            $this->safeBroadcast(new PlayerSold(
                 playerId: $player->id,
                 playerName: $player->name,
                 teamId: $team->id,
@@ -280,7 +280,7 @@ class AuctionService
             $teamsSummary = $this->getTeamsSummary();
             $timestamp = now()->toISOString();
 
-            event(new PlayerUnsold(
+            $this->safeBroadcast(new PlayerUnsold(
                 playerId: $player->id,
                 playerName: $player->name,
                 categoryCode: $player->category->code,
@@ -303,7 +303,7 @@ class AuctionService
         $state->timer_ends_at = $isRunning ? now()->addSeconds($seconds) : null;
         $state->save();
 
-        event(new TimerSync(
+        $this->safeBroadcast(new TimerSync(
             secondsRemaining: $seconds,
             isRunning: $isRunning,
             timestamp: now()->toISOString()
@@ -316,7 +316,7 @@ class AuctionService
     public function resetAuction(): void
     {
         DB::transaction(function () {
-            Bid::truncate();
+            Bid::query()->delete();
 
             Player::query()->update([
                 'status' => 'UPCOMING',
@@ -345,10 +345,22 @@ class AuctionService
         $teamsSummary = $this->getTeamsSummary();
         $timestamp = now()->toISOString();
 
-        event(new AuctionReset(
+        $this->safeBroadcast(new AuctionReset(
             teamsSummary: $teamsSummary,
             timestamp: $timestamp
         ));
+    }
+
+    /**
+     * Safely dispatch broadcast event without rolling back database transaction if Reverb daemon is offline.
+     */
+    protected function safeBroadcast(object $event): void
+    {
+        try {
+            event($event);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('WebSocket Broadcast Warning: ' . $e->getMessage());
+        }
     }
 
     /**
