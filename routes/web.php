@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\Route;
 
 // Public Live Auction Arena & Projector Screen
 Route::get('/', [AuctionController::class, 'index'])->name('auction.index');
+Route::get('/audience', [AuctionController::class, 'audience'])->name('auction.audience');
+Route::get('/broadcast', [AuctionController::class, 'audience'])->name('auction.broadcast');
+Route::get('/projector', [AuctionController::class, 'audience'])->name('auction.projector');
 Route::get('/dashboard', [AuctionController::class, 'index'])->middleware(['auth'])->name('dashboard');
 Route::get('/teams', [AuctionController::class, 'teams'])->name('teams.index');
 Route::get('/players', [AuctionController::class, 'players'])->name('players.index');

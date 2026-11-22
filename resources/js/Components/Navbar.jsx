@@ -10,7 +10,8 @@ import {
     LogOut, 
     UserCheck, 
     Layers, 
-    CircleDot
+    CircleDot,
+    Tv
 } from 'lucide-react';
 import { sound } from './SoundEffects';
 
@@ -100,6 +101,19 @@ export default function Navbar({ wsConnected = true }) {
                                 <span className="flex items-center space-x-1.5">
                                     <Users className="w-3.5 h-3.5" />
                                     <span>Player Catalog</span>
+                                </span>
+                            </Link>
+                            <Link
+                                href="/audience"
+                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${
+                                    currentPath.startsWith('/audience') || currentPath.startsWith('/broadcast')
+                                        ? 'bg-zinc-800 text-white border border-zinc-700' 
+                                        : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
+                                }`}
+                            >
+                                <span className="flex items-center space-x-1.5">
+                                    <Tv className="w-3.5 h-3.5 text-amber-400" />
+                                    <span>Audience Screen</span>
                                 </span>
                             </Link>
                         </nav>

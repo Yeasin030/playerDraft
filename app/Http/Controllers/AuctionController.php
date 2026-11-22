@@ -34,6 +34,18 @@ class AuctionController extends Controller
     }
 
     /**
+     * Audience / Projector Big-Screen Broadcast View.
+     */
+    public function audience(Request $request): Response
+    {
+        $payload = $this->auctionService->getAuctionPayload($request->user());
+
+        return Inertia::render('Auction/Audience', [
+            'auction' => $payload,
+        ]);
+    }
+
+    /**
      * Submit real-time bid.
      */
     public function bid(Request $request): JsonResponse|RedirectResponse
