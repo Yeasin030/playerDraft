@@ -377,5 +377,128 @@ class AuctionBiddingTest extends TestCase
         $response->assertRedirect();
         $this->assertNull(Player::find($playerId));
     }
+
+    /**
+     * Test Admin can create a new team with dedicated manager.
+     */
+    public function test_admin_can_create_team(): void
+    {
+        $response = $this->actingAs($this->admin)->post('/teams', [
+            'name' => 'Sylhet Strikers',
+            'short_code' => 'SS',
+            'color' => '#10b981',
+            'total_budget' => 5000,
+            'manager_name' => 'Sylhet Manager',
+            'manager_email' => 'sylhet@test.local',
+            'manager_password' => 'secret123',
+        ]);
+
+        $response->assertRedirect();
+
+        $team = Team::where('short_code', 'SS')->first();
+        $this->assertNotNull($team);
+        $this->assertEquals('Sylhet Strikers', $team->name);
+        $this->assertEquals('#10b981', $team->color);
+        $this->assertEquals(5000, $team->total_budget);
+        $this->assertEquals(0, $team->spent_budget);
+
+        $manager = User::where('email', 'sylhet@test.local')->first();
+        $this->assertNotNull($manager);
+        $this->assertEquals('MANAGER', $manager->role);
+        $this->assertEquals('Sylhet Manager', $manager->name);
+        $this->assertEquals($manager->id, $team->manager_id);
+    }
+
+    /**
+     * Test Admin can update an existing team and manager info.
+     */
+    public function test_admin_can_update_team(): void
+    {
+        $response = $this->actingAs($this->admin)->put("/teams/{$this->teamDhaka->id}", [
+            'name' => 'Dhaka Dominators',
+            'short_code' => 'DDOM',
+            'color' => '#6366f1',
+            'total_budget' => 6000,
+            'manager_name' => 'Updated Dhaka Manager',
+            'manager_email' => 'dhaka.updated@test.local',
+        ]);
+
+        $response->assertRedirect();
+
+        $updatedTeam = $this->teamDhaka->fresh();
+        $this->assertEquals('Dhaka Dominators', $updatedTeam->name);
+        $this->assertEquals('DDOM', $updatedTeam->short_code);
+        $this->assertEquals('#6366f1', $updatedTeam->color);
+        $this->assertEquals(6000, $updatedTeam->total_budget);
+
+        $updatedManager = $updatedTeam->manager;
+        $this->assertEquals('Updated Dhaka Manager', $updatedManager->name);
+        $this->assertEquals('dhaka.updated@test.local', $updatedManager->email);
+    }
+
+    /**
+     * Test Admin cannot delete a team that already has drafted players.
+     */
+    public function test_admin_cannot_delete_team_with_players(): void
+    {
+        // Assign a player to teamDhaka
+        $this->playerA1->update([
+            'status' => 'SOLD',
+            'sold_to_team_id' => $this->teamDhaka->id,
+            'sold_price' => 600,
+        ]);
+
+        $response = $this->actingAs($this->admin)->delete("/teams/{$this->teamDhaka->id}");
+
+        $response->assertSessionHasErrors(['error']);
+        $this->assertNotNull(Team::find($this->teamDhaka->id));
+    }
+
+    /**
+     * Test Admin can delete an empty team without players.
+     */
+    public function test_admin_can_delete_empty_team(): void
+    {
+        $teamId = $this->teamChittagong->id;
+        $managerId = $this->teamChittagong->manager_id;
+
+        $response = $this->actingAs($this->admin)->delete("/teams/{$teamId}");
+
+        $response->assertRedirect();
+        $this->assertNull(Team::find($teamId));
+        $this->assertNull(User::find($managerId));
+    }
+
+    /**
+     * Test Non-Admin cannot create, update, or delete teams.
+     */
+    public function test_non_admin_cannot_manage_teams(): void
+    {
+        // 1. Cannot create
+        $resCreate = $this->actingAs($this->managerDhaka)->post('/teams', [
+            'name' => 'Hacker Team',
+            'short_code' => 'HT',
+            'color' => '#000000',
+            'total_budget' => 5000,
+            'manager_name' => 'Hacker',
+            'manager_email' => 'hacker@test.local',
+        ]);
+        $resCreate->assertForbidden();
+
+        // 2. Cannot update
+        $resUpdate = $this->actingAs($this->managerDhaka)->put("/teams/{$this->teamChittagong->id}", [
+            'name' => 'Compromised Team',
+            'short_code' => 'CT',
+            'color' => '#000000',
+            'total_budget' => 1000,
+            'manager_name' => 'Chittagong Manager',
+            'manager_email' => 'ctg@test.local',
+        ]);
+        $resUpdate->assertForbidden();
+
+        // 3. Cannot delete
+        $resDelete = $this->actingAs($this->managerDhaka)->delete("/teams/{$this->teamChittagong->id}");
+        $resDelete->assertForbidden();
+    }
 }
 

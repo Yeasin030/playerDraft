@@ -12,6 +12,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -205,6 +207,119 @@ class AuctionController extends Controller
             'categories' => $categories,
             'auth_user' => $request->user(),
         ]);
+    }
+
+    /**
+     * Admin: Add a new Team with dedicated Manager.
+     */
+    public function storeTeam(Request $request): RedirectResponse
+    {
+        $this->authorizeAdmin($request);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:100|unique:teams,name',
+            'short_code' => 'required|string|max:10|uppercase|unique:teams,short_code',
+            'color' => 'required|string|max:20',
+            'total_budget' => 'required|integer|min:1000|max:50000',
+            'manager_name' => 'required|string|max:100',
+            'manager_email' => 'required|email|unique:users,email',
+            'manager_password' => 'nullable|string|min:6',
+        ]);
+
+        return DB::transaction(function () use ($validated) {
+            $user = User::create([
+                'name' => $validated['manager_name'],
+                'email' => $validated['manager_email'],
+                'password' => Hash::make($validated['manager_password'] ?? 'password'),
+                'role' => 'MANAGER',
+            ]);
+
+            $team = Team::create([
+                'name' => $validated['name'],
+                'short_code' => strtoupper($validated['short_code']),
+                'color' => $validated['color'],
+                'total_budget' => (int) $validated['total_budget'],
+                'spent_budget' => 0,
+                'manager_id' => $user->id,
+            ]);
+
+            return back()->with('success', "Team '{$team->name}' created successfully!");
+        });
+    }
+
+    /**
+     * Admin: Update an existing Team and its Manager.
+     */
+    public function updateTeam(Request $request, int $id): RedirectResponse
+    {
+        $this->authorizeAdmin($request);
+
+        $team = Team::with('manager')->findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:100|unique:teams,name,' . $team->id,
+            'short_code' => 'required|string|max:10|uppercase|unique:teams,short_code,' . $team->id,
+            'color' => 'required|string|max:20',
+            'total_budget' => 'required|integer|min:' . $team->spent_budget,
+            'manager_name' => 'required|string|max:100',
+            'manager_email' => 'required|email|unique:users,email,' . ($team->manager_id ?? 0),
+            'manager_password' => 'nullable|string|min:6',
+        ]);
+
+        return DB::transaction(function () use ($team, $validated) {
+            if ($team->manager) {
+                $team->manager->name = $validated['manager_name'];
+                $team->manager->email = $validated['manager_email'];
+                if (!empty($validated['manager_password'])) {
+                    $team->manager->password = Hash::make($validated['manager_password']);
+                }
+                $team->manager->save();
+            } else {
+                $manager = User::create([
+                    'name' => $validated['manager_name'],
+                    'email' => $validated['manager_email'],
+                    'password' => Hash::make($validated['manager_password'] ?? 'password'),
+                    'role' => 'MANAGER',
+                ]);
+                $team->manager_id = $manager->id;
+            }
+
+            $team->update([
+                'name' => $validated['name'],
+                'short_code' => strtoupper($validated['short_code']),
+                'color' => $validated['color'],
+                'total_budget' => (int) $validated['total_budget'],
+            ]);
+
+            return back()->with('success', "Team '{$team->name}' updated successfully!");
+        });
+    }
+
+    /**
+     * Admin: Delete a Team.
+     */
+    public function deleteTeam(Request $request, int $id): RedirectResponse
+    {
+        $this->authorizeAdmin($request);
+
+        $team = Team::with(['players', 'manager'])->findOrFail($id);
+
+        if ($team->players()->count() > 0) {
+            return back()->withErrors(['error' => "Cannot delete '{$team->name}' because it already drafted {$team->players()->count()} player(s). Reset auction first."]);
+        }
+
+        return DB::transaction(function () use ($team) {
+            $name = $team->name;
+            $manager = $team->manager;
+
+            $team->delete();
+
+            if ($manager && $manager->role === 'MANAGER') {
+                $manager->delete();
+            }
+
+            return back()->with('success', "Team '{$name}' has been deleted.");
+        });
     }
 
     /**
