@@ -27,7 +27,7 @@ Route::middleware('auth')->group(function () {
 
     // Admin Team Management
     Route::post('/teams', [AuctionController::class, 'storeTeam'])->name('teams.store');
-    Route::put('/teams/{id}', [AuctionController::class, 'updateTeam'])->name('teams.update');
+    Route::match(['put', 'post'], '/teams/{id}', [AuctionController::class, 'updateTeam'])->name('teams.update');
     Route::delete('/teams/{id}', [AuctionController::class, 'deleteTeam'])->name('teams.destroy');
 
     // Admin Player Management

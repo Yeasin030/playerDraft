@@ -22,7 +22,8 @@ class BidPlaced implements ShouldBroadcastNow
         public int $bidCount,
         public int $nextBidAmount,
         public array $teamsSummary,
-        public string $timestamp
+        public string $timestamp,
+        public ?string $teamLogo = null
     ) {}
 
     public function broadcastOn(): array

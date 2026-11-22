@@ -73,6 +73,7 @@ export default function AuctionIndex({ auction }) {
                         name: e.teamName,
                         short_code: e.teamShortCode,
                         color: e.teamColor,
+                        logo: e.teamLogo,
                     },
                 };
             });
@@ -92,6 +93,7 @@ export default function AuctionIndex({ auction }) {
                     team_name: e.teamName,
                     team_short_code: e.teamShortCode,
                     team_color: e.teamColor,
+                    team_logo: e.teamLogo,
                     created_at: e.timestamp,
                 },
                 ...prev.slice(0, 14),
@@ -464,11 +466,19 @@ export default function AuctionIndex({ auction }) {
                                     <div className="w-full md:w-auto flex-1 max-w-md bg-black/70 p-4 rounded-lg border border-zinc-800">
                                         {currentPlayer.current_highest_bidder ? (
                                             <div className="flex items-center justify-between">
-                                                <div className="flex items-center space-x-3">
-                                                    <span 
-                                                        className="w-4 h-12 rounded-full flex-shrink-0"
-                                                        style={{ backgroundColor: currentPlayer.current_highest_bidder.color }}
-                                                    />
+                                                <div className="flex items-center space-x-3.5">
+                                                    {currentPlayer.current_highest_bidder.logo ? (
+                                                        <img 
+                                                            src={currentPlayer.current_highest_bidder.logo} 
+                                                            alt={currentPlayer.current_highest_bidder.name} 
+                                                            className="w-12 h-12 rounded-xl object-contain bg-zinc-900 border border-zinc-700 p-1 flex-shrink-0 shadow-md"
+                                                        />
+                                                    ) : (
+                                                        <span 
+                                                            className="w-4 h-12 rounded-full flex-shrink-0"
+                                                            style={{ backgroundColor: currentPlayer.current_highest_bidder.color }}
+                                                        />
+                                                    )}
                                                     <div>
                                                         <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold flex items-center space-x-1">
                                                             <Flame className="w-3 h-3 text-emerald-400" />
@@ -557,10 +567,18 @@ export default function AuctionIndex({ auction }) {
                                             className="flex items-center justify-between p-2.5 rounded bg-zinc-900/60 border border-zinc-850 text-xs font-mono hover:bg-zinc-900 transition-colors"
                                         >
                                             <div className="flex items-center space-x-3">
-                                                <span 
-                                                    className="w-2.5 h-2.5 rounded-full"
-                                                    style={{ backgroundColor: b.team_color }}
-                                                />
+                                                {b.team_logo ? (
+                                                    <img 
+                                                        src={b.team_logo} 
+                                                        alt={b.team_short_code} 
+                                                        className="w-4 h-4 rounded object-contain bg-zinc-950 flex-shrink-0"
+                                                    />
+                                                ) : (
+                                                    <span 
+                                                        className="w-2.5 h-2.5 rounded-full"
+                                                        style={{ backgroundColor: b.team_color }}
+                                                    />
+                                                )}
                                                 <span className="text-zinc-400 font-mono text-[11px]">
                                                     #{b.bid_count}
                                                 </span>
@@ -913,10 +931,18 @@ export default function AuctionIndex({ auction }) {
                                         >
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center space-x-2.5">
-                                                    <span 
-                                                        className="w-2.5 h-8 rounded-full"
-                                                        style={{ backgroundColor: t.color }}
-                                                    />
+                                                    {t.logo ? (
+                                                        <img 
+                                                            src={t.logo} 
+                                                            alt={t.name} 
+                                                            className="w-7 h-7 rounded-lg object-contain bg-zinc-950 border border-zinc-800 p-0.5 flex-shrink-0"
+                                                        />
+                                                    ) : (
+                                                        <span 
+                                                            className="w-2.5 h-8 rounded-full flex-shrink-0"
+                                                            style={{ backgroundColor: t.color }}
+                                                        />
+                                                    )}
                                                     <div>
                                                         <div className="font-bold text-white text-xs font-mono">
                                                             {t.name}

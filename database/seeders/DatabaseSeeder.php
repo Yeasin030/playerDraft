@@ -169,6 +169,7 @@ class DatabaseSeeder extends Seeder
                 [
                     'name' => $t['name'],
                     'color' => $t['color'],
+                    'logo' => '/storage/team-logos/' . strtolower($t['short_code']) . '.svg',
                     'total_budget' => 5000,
                     'spent_budget' => 0,
                     'manager_id' => $user->id,

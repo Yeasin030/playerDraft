@@ -11,7 +11,10 @@ import {
     Pencil,
     Trash2,
     X,
-    Sparkles
+    Sparkles,
+    Upload,
+    Image as ImageIcon,
+    Link as LinkIcon
 } from 'lucide-react';
 
 const PRESET_COLORS = [
@@ -26,6 +29,15 @@ const PRESET_COLORS = [
     '#14b8a6', // Teal
 ];
 
+const PRESET_LOGOS = [
+    { label: 'Dhaka', code: 'DD', url: '/storage/team-logos/dd.svg' },
+    { label: 'Chittagong', code: 'CV', url: '/storage/team-logos/cv.svg' },
+    { label: 'Sylhet', code: 'SS', url: '/storage/team-logos/ss.svg' },
+    { label: 'Khulna', code: 'KT', url: '/storage/team-logos/kt.svg' },
+    { label: 'Rajshahi', code: 'RR', url: '/storage/team-logos/rr.svg' },
+    { label: 'Barisal', code: 'BB', url: '/storage/team-logos/bb.svg' },
+];
+
 export default function TeamsIndex({ teams, categories, auth_user }) {
     const [modalOpen, setModalOpen] = useState(false);
     const [editingTeam, setEditingTeam] = useState(null);
@@ -36,6 +48,9 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
         name: '',
         short_code: '',
         color: '#3b82f6',
+        logo_url: '',
+        logo_file: null,
+        logo_preview: '',
         total_budget: 5000,
         manager_name: '',
         manager_email: '',
@@ -49,6 +64,9 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
             name: '',
             short_code: '',
             color: '#3b82f6',
+            logo_url: '',
+            logo_file: null,
+            logo_preview: '',
             total_budget: 5000,
             manager_name: '',
             manager_email: '',
@@ -64,12 +82,35 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
             name: team.name || '',
             short_code: team.short_code || '',
             color: team.color || '#3b82f6',
+            logo_url: team.logo || '',
+            logo_file: null,
+            logo_preview: team.logo || '',
             total_budget: team.total_budget || 5000,
             manager_name: team.manager?.name || '',
             manager_email: team.manager?.email || '',
             manager_password: '',
         });
         setModalOpen(true);
+    };
+
+    const handleFileChange = (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setFormData((prev) => ({
+                ...prev,
+                logo_file: file,
+                logo_preview: URL.createObjectURL(file),
+            }));
+        }
+    };
+
+    const handleClearLogo = () => {
+        setFormData((prev) => ({
+            ...prev,
+            logo_file: null,
+            logo_url: '',
+            logo_preview: '',
+        }));
     };
 
     const handleDeleteTeam = (team) => {
@@ -90,8 +131,28 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
         setSubmitting(true);
         setFormErrors({});
 
+        const payload = new FormData();
+        payload.append('name', formData.name);
+        payload.append('short_code', formData.short_code);
+        payload.append('color', formData.color);
+        payload.append('total_budget', formData.total_budget);
+        payload.append('manager_name', formData.manager_name);
+        payload.append('manager_email', formData.manager_email);
+        if (formData.manager_password) {
+            payload.append('manager_password', formData.manager_password);
+        }
+        if (formData.logo_file) {
+            payload.append('logo', formData.logo_file);
+        } else if (formData.logo_url) {
+            payload.append('logo_url', formData.logo_url);
+        } else {
+            payload.append('logo_url', '');
+        }
+
         if (editingTeam) {
-            router.put(route('teams.update', editingTeam.id), formData, {
+            payload.append('_method', 'PUT');
+            router.post(route('teams.update', editingTeam.id), payload, {
+                forceFormData: true,
                 preserveScroll: true,
                 onSuccess: () => {
                     setSubmitting(false);
@@ -104,7 +165,8 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                 },
             });
         } else {
-            router.post(route('teams.store'), formData, {
+            router.post(route('teams.store'), payload, {
+                forceFormData: true,
                 preserveScroll: true,
                 onSuccess: () => {
                     setSubmitting(false);
@@ -178,15 +240,33 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                 <div>
                                     {/* Team Header Bar */}
                                     <div className="p-5 border-b border-zinc-850 bg-zinc-900/40 flex items-center justify-between">
-                                        <div className="flex items-center space-x-3">
-                                            <span 
-                                                className="w-3.5 h-10 rounded-full flex-shrink-0"
-                                                style={{ backgroundColor: team.color }}
-                                            />
+                                        <div className="flex items-center space-x-3.5">
+                                            {team.logo ? (
+                                                <img 
+                                                    src={team.logo} 
+                                                    alt={team.name} 
+                                                    className="w-12 h-12 rounded-xl object-contain bg-zinc-900 border border-zinc-700/60 p-1 shadow-md flex-shrink-0"
+                                                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                                />
+                                            ) : (
+                                                <div 
+                                                    className="w-12 h-12 rounded-xl flex items-center justify-center font-black font-mono text-sm text-white shadow-md flex-shrink-0 border border-white/20"
+                                                    style={{ backgroundColor: team.color }}
+                                                >
+                                                    {team.short_code}
+                                                </div>
+                                            )}
                                             <div>
-                                                <h2 className="font-extrabold font-mono text-lg text-white">
-                                                    {team.name}
-                                                </h2>
+                                                <div className="flex items-center space-x-2">
+                                                    <h2 className="font-extrabold font-mono text-lg text-white">
+                                                        {team.name}
+                                                    </h2>
+                                                    <span 
+                                                        className="w-2.5 h-2.5 rounded-full inline-block flex-shrink-0"
+                                                        style={{ backgroundColor: team.color }}
+                                                        title={`Team Color: ${team.color}`}
+                                                    />
+                                                </div>
                                                 <div className="text-[11px] font-mono text-zinc-400">
                                                     Manager: {team.manager?.name || 'Unassigned'} • Code: {team.short_code}
                                                 </div>
@@ -392,6 +472,102 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                                 className="w-5 h-5 rounded-full border border-zinc-700 transition-transform hover:scale-125"
                                                 style={{ backgroundColor: c }}
                                             />
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Team Logo / Crest Emblem */}
+                            <div className="p-3.5 bg-zinc-900/60 rounded-xl border border-zinc-800 space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <label className="text-xs font-mono uppercase tracking-wider text-zinc-300 font-bold flex items-center space-x-1.5">
+                                        <ImageIcon className="w-3.5 h-3.5 text-zinc-400" />
+                                        <span>Team Logo / Crest Emblem</span>
+                                    </label>
+                                    {formData.logo_preview && (
+                                        <button
+                                            type="button"
+                                            onClick={handleClearLogo}
+                                            className="text-[11px] font-mono text-rose-400 hover:text-rose-300 transition-colors"
+                                        >
+                                            Remove Logo
+                                        </button>
+                                    )}
+                                </div>
+
+                                <div className="flex items-center space-x-4">
+                                    {/* Logo Preview Box */}
+                                    <div className="w-16 h-16 rounded-xl border border-zinc-700 bg-zinc-950 flex items-center justify-center overflow-hidden flex-shrink-0 p-1 shadow-inner">
+                                        {formData.logo_preview ? (
+                                            <img 
+                                                src={formData.logo_preview} 
+                                                alt="Logo Preview" 
+                                                className="w-full h-full object-contain"
+                                            />
+                                        ) : (
+                                            <div 
+                                                className="w-full h-full rounded-lg flex items-center justify-center font-mono font-black text-xs text-white"
+                                                style={{ backgroundColor: formData.color }}
+                                            >
+                                                {formData.short_code || 'TM'}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Upload Button & URL Input */}
+                                    <div className="flex-1 space-y-2">
+                                        <div className="flex items-center space-x-2">
+                                            <label className="cursor-pointer px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-white flex items-center space-x-1.5 border border-zinc-750 transition-colors">
+                                                <Upload className="w-3.5 h-3.5 text-zinc-300" />
+                                                <span>Upload Image (PNG/JPG/SVG)</span>
+                                                <input 
+                                                    type="file" 
+                                                    accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif" 
+                                                    onChange={handleFileChange} 
+                                                    className="hidden" 
+                                                />
+                                            </label>
+                                        </div>
+
+                                        <div className="flex items-center space-x-1.5">
+                                            <LinkIcon className="w-3.5 h-3.5 text-zinc-500 flex-shrink-0" />
+                                            <input 
+                                                type="text"
+                                                placeholder="Or paste image URL (e.g. /storage/... or https://...)"
+                                                value={formData.logo_url}
+                                                onChange={(e) => setFormData({ 
+                                                    ...formData, 
+                                                    logo_url: e.target.value, 
+                                                    logo_file: null,
+                                                    logo_preview: e.target.value 
+                                                })}
+                                                className="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1 text-[11px] font-mono text-zinc-300 placeholder-zinc-600 focus:border-zinc-500 focus:ring-0"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Quick Presets */}
+                                <div className="pt-2 border-t border-zinc-850/60">
+                                    <span className="text-[10px] font-mono uppercase text-zinc-500 block mb-1.5">
+                                        Quick Preset Emblems:
+                                    </span>
+                                    <div className="flex items-center space-x-2">
+                                        {PRESET_LOGOS.map((p) => (
+                                            <button
+                                                key={p.code}
+                                                type="button"
+                                                onClick={() => setFormData((prev) => ({
+                                                    ...prev,
+                                                    logo_url: p.url,
+                                                    logo_file: null,
+                                                    logo_preview: p.url,
+                                                }))}
+                                                className="w-8 h-8 rounded-lg border border-zinc-750 bg-zinc-950 hover:border-white p-1 transition-transform hover:scale-110"
+                                                title={`Use ${p.label} Badge`}
+                                            >
+                                                <img src={p.url} alt={p.label} className="w-full h-full object-contain" />
+                                            </button>
                                         ))}
                                     </div>
                                 </div>

@@ -130,7 +130,8 @@ class AuctionService
                 bidCount: $bidCount,
                 nextBidAmount: $nextBid + 50,
                 teamsSummary: $teamsSummary,
-                timestamp: $timestamp
+                timestamp: $timestamp,
+                teamLogo: $team->logo
             ));
 
             return [
@@ -430,6 +431,7 @@ class AuctionService
                     'team_name' => $b->team->name,
                     'team_short_code' => $b->team->short_code,
                     'team_color' => $b->team->color,
+                    'team_logo' => $b->team->logo,
                     'created_at' => $b->created_at->toISOString(),
                 ])->toArray();
         }
@@ -504,6 +506,7 @@ class AuctionService
                 'name' => $player->currentHighestBidder->name,
                 'short_code' => $player->currentHighestBidder->short_code,
                 'color' => $player->currentHighestBidder->color,
+                'logo' => $player->currentHighestBidder->logo,
             ] : null,
             'batting_style' => $player->batting_style,
             'bowling_style' => $player->bowling_style,

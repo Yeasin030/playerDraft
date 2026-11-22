@@ -220,13 +220,15 @@ class AuctionController extends Controller
             'name' => 'required|string|max:100|unique:teams,name',
             'short_code' => 'required|string|max:10|uppercase|unique:teams,short_code',
             'color' => 'required|string|max:20',
+            'logo' => 'nullable|file|image|mimes:jpeg,png,jpg,gif,svg,webp|max:3072',
+            'logo_url' => 'nullable|string|max:500',
             'total_budget' => 'required|integer|min:1000|max:50000',
             'manager_name' => 'required|string|max:100',
             'manager_email' => 'required|email|unique:users,email',
             'manager_password' => 'nullable|string|min:6',
         ]);
 
-        return DB::transaction(function () use ($validated) {
+        return DB::transaction(function () use ($request, $validated) {
             $user = User::create([
                 'name' => $validated['manager_name'],
                 'email' => $validated['manager_email'],
@@ -234,10 +236,19 @@ class AuctionController extends Controller
                 'role' => 'MANAGER',
             ]);
 
+            $logoPath = null;
+            if ($request->hasFile('logo')) {
+                $stored = $request->file('logo')->store('team-logos', 'public');
+                $logoPath = '/storage/' . $stored;
+            } elseif (!empty($validated['logo_url'])) {
+                $logoPath = $validated['logo_url'];
+            }
+
             $team = Team::create([
                 'name' => $validated['name'],
                 'short_code' => strtoupper($validated['short_code']),
                 'color' => $validated['color'],
+                'logo' => $logoPath,
                 'total_budget' => (int) $validated['total_budget'],
                 'spent_budget' => 0,
                 'manager_id' => $user->id,
@@ -260,13 +271,15 @@ class AuctionController extends Controller
             'name' => 'required|string|max:100|unique:teams,name,' . $team->id,
             'short_code' => 'required|string|max:10|uppercase|unique:teams,short_code,' . $team->id,
             'color' => 'required|string|max:20',
+            'logo' => 'nullable|file|image|mimes:jpeg,png,jpg,gif,svg,webp|max:3072',
+            'logo_url' => 'nullable|string|max:500',
             'total_budget' => 'required|integer|min:' . $team->spent_budget,
             'manager_name' => 'required|string|max:100',
             'manager_email' => 'required|email|unique:users,email,' . ($team->manager_id ?? 0),
             'manager_password' => 'nullable|string|min:6',
         ]);
 
-        return DB::transaction(function () use ($team, $validated) {
+        return DB::transaction(function () use ($request, $team, $validated) {
             if ($team->manager) {
                 $team->manager->name = $validated['manager_name'];
                 $team->manager->email = $validated['manager_email'];
@@ -284,12 +297,21 @@ class AuctionController extends Controller
                 $team->manager_id = $manager->id;
             }
 
-            $team->update([
+            $teamData = [
                 'name' => $validated['name'],
                 'short_code' => strtoupper($validated['short_code']),
                 'color' => $validated['color'],
                 'total_budget' => (int) $validated['total_budget'],
-            ]);
+            ];
+
+            if ($request->hasFile('logo')) {
+                $stored = $request->file('logo')->store('team-logos', 'public');
+                $teamData['logo'] = '/storage/' . $stored;
+            } elseif ($request->has('logo_url')) {
+                $teamData['logo'] = $validated['logo_url'] ?: null;
+            }
+
+            $team->update($teamData);
 
             return back()->with('success', "Team '{$team->name}' updated successfully!");
         });

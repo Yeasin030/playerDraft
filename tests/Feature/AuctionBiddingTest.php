@@ -10,6 +10,8 @@ use App\Models\User;
 use App\Services\AuctionService;
 use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AuctionBiddingTest extends TestCase
@@ -499,6 +501,56 @@ class AuctionBiddingTest extends TestCase
         // 3. Cannot delete
         $resDelete = $this->actingAs($this->managerDhaka)->delete("/teams/{$this->teamChittagong->id}");
         $resDelete->assertForbidden();
+    }
+
+    /**
+     * Test Admin can create and update a team with custom logo file or URL.
+     */
+    public function test_admin_can_create_and_update_team_with_logo(): void
+    {
+        Storage::fake('public');
+
+        // 1. Create with uploaded logo file
+        $file = UploadedFile::fake()->image('khulna_logo.png', 200, 200);
+
+        $response = $this->actingAs($this->admin)->post('/teams', [
+            'name' => 'Khulna Kings',
+            'short_code' => 'KK',
+            'color' => '#f59e0b',
+            'total_budget' => 5000,
+            'manager_name' => 'Khulna Boss',
+            'manager_email' => 'kk@test.local',
+            'manager_password' => 'secret123',
+            'logo' => $file,
+        ]);
+
+        $response->assertRedirect();
+
+        $team = Team::where('short_code', 'KK')->first();
+        $this->assertNotNull($team);
+        $this->assertNotNull($team->logo);
+        $this->assertStringStartsWith('/storage/team-logos/', $team->logo);
+
+        // Check storage has the file
+        $relativePath = str_replace('/storage/', '', $team->logo);
+        Storage::disk('public')->assertExists($relativePath);
+
+        // 2. Update with URL
+        $responseUpdate = $this->actingAs($this->admin)->post("/teams/{$team->id}", [
+            '_method' => 'PUT',
+            'name' => 'Khulna Kings Updated',
+            'short_code' => 'KKU',
+            'color' => '#10b981',
+            'total_budget' => 5000,
+            'manager_name' => 'Khulna Boss Updated',
+            'manager_email' => 'kk.updated@test.local',
+            'logo_url' => '/storage/team-logos/kt.svg',
+        ]);
+
+        $responseUpdate->assertRedirect();
+        $team->refresh();
+        $this->assertEquals('/storage/team-logos/kt.svg', $team->logo);
+        $this->assertEquals('Khulna Kings Updated', $team->name);
     }
 }
 
