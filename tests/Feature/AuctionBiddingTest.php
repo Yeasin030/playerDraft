@@ -1,0 +1,270 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AuctionState;
+use App\Models\Category;
+use App\Models\Player;
+use App\Models\Team;
+use App\Models\User;
+use App\Services\AuctionService;
+use DomainException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AuctionBiddingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected AuctionService $auctionService;
+    protected User $admin;
+    protected User $managerDhaka;
+    protected User $managerChittagong;
+    protected Team $teamDhaka;
+    protected Team $teamChittagong;
+    protected array $categories = [];
+    protected Player $playerA1;
+    protected Player $playerA2;
+    protected Player $playerB1;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->auctionService = app(AuctionService::class);
+
+        // 1. Create Admin
+        $this->admin = User::factory()->create([
+            'name' => 'Auctioneer Admin',
+            'email' => 'admin@test.local',
+            'role' => 'ADMIN',
+        ]);
+
+        // 2. Create Managers & Teams
+        $this->managerDhaka = User::factory()->create([
+            'name' => 'Dhaka Manager',
+            'email' => 'dhaka@test.local',
+            'role' => 'MANAGER',
+        ]);
+
+        $this->teamDhaka = Team::create([
+            'name' => 'Dhaka Dynamites',
+            'short_code' => 'DD',
+            'color' => '#3b82f6',
+            'total_budget' => 5000,
+            'spent_budget' => 0,
+            'manager_id' => $this->managerDhaka->id,
+        ]);
+
+        $this->managerChittagong = User::factory()->create([
+            'name' => 'Chittagong Manager',
+            'email' => 'ctg@test.local',
+            'role' => 'MANAGER',
+        ]);
+
+        $this->teamChittagong = Team::create([
+            'name' => 'Chittagong Vikings',
+            'short_code' => 'CV',
+            'color' => '#ef4444',
+            'total_budget' => 5000,
+            'spent_budget' => 0,
+            'manager_id' => $this->managerChittagong->id,
+        ]);
+
+        // 3. Create all 9 Categories A to I with exact base prices
+        $basePrices = [
+            'A' => 500,
+            'B' => 450,
+            'C' => 400,
+            'D' => 350,
+            'E' => 300,
+            'F' => 250,
+            'G' => 200,
+            'H' => 150,
+            'I' => 100,
+        ];
+
+        $sort = 1;
+        foreach ($basePrices as $code => $base) {
+            $this->categories[$code] = Category::create([
+                'name' => "Category {$code}",
+                'code' => $code,
+                'sort_order' => $sort++,
+                'base_price' => $base,
+                'opening_bid' => $base + 50,
+            ]);
+        }
+
+        // 4. Create Players
+        $this->playerA1 = Player::create([
+            'category_id' => $this->categories['A']->id,
+            'name' => 'Player A1',
+            'role' => 'All-Rounder',
+            'status' => 'UPCOMING',
+            'stage_order' => 1,
+        ]);
+
+        $this->playerA2 = Player::create([
+            'category_id' => $this->categories['A']->id,
+            'name' => 'Player A2',
+            'role' => 'Batsman',
+            'status' => 'UPCOMING',
+            'stage_order' => 2,
+        ]);
+
+        $this->playerB1 = Player::create([
+            'category_id' => $this->categories['B']->id,
+            'name' => 'Player B1',
+            'role' => 'Bowler',
+            'status' => 'UPCOMING',
+            'stage_order' => 3,
+        ]);
+
+        AuctionState::create([
+            'id' => 1,
+            'status' => 'IDLE',
+            'current_player_id' => null,
+            'current_category_id' => $this->categories['A']->id,
+            'timer_seconds' => 20,
+            'is_timer_running' => false,
+        ]);
+    }
+
+    /**
+     * Test Dynamic Max-Bid Guard Calculation:
+     * Budget: 5000 TK.
+     * All 9 categories unfilled.
+     * In Category A (Base 500):
+     * Reserve for other 8 categories (B to I) = 450+400+350+300+250+200+150+100 = 2,200 TK.
+     * Dynamic Max Bid = 5,000 - 2,200 = 2,800 TK.
+     */
+    public function test_dynamic_max_bid_guard_calculation_initial_state(): void
+    {
+        $guard = $this->teamDhaka->calculateDynamicMaxBid($this->categories['A']);
+
+        $this->assertEquals(5000, $guard['remaining_budget']);
+        $this->assertEquals(2200, $guard['required_reserve']);
+        $this->assertEquals(2800, $guard['max_bid']);
+        $this->assertTrue($guard['eligible']);
+        $this->assertFalse($guard['already_has_category']);
+    }
+
+    /**
+     * Test Opening Bid starts at base_price + 50.
+     */
+    public function test_first_bid_opens_at_base_price_plus_fifty(): void
+    {
+        $this->auctionService->bringPlayerToStage($this->playerA1->id);
+
+        $result = $this->auctionService->placeBid($this->managerDhaka, $this->playerA1->id);
+
+        $this->assertTrue($result['success']);
+        $this->assertEquals(550, $result['bid']->amount); // 500 base + 50
+        $this->assertEquals($this->teamDhaka->id, $this->playerA1->fresh()->current_highest_bidder_id);
+        $this->assertEquals(550, $this->playerA1->fresh()->current_bid);
+    }
+
+    /**
+     * Test Bid Increment is +50 TK.
+     */
+    public function test_subsequent_bid_increments_by_fifty(): void
+    {
+        $this->auctionService->bringPlayerToStage($this->playerA1->id);
+
+        // First bid by Dhaka: 550
+        $this->auctionService->placeBid($this->managerDhaka, $this->playerA1->id);
+
+        // Second bid by Chittagong: 550 + 50 = 600
+        $result = $this->auctionService->placeBid($this->managerChittagong, $this->playerA1->id);
+
+        $this->assertTrue($result['success']);
+        $this->assertEquals(600, $result['bid']->amount);
+        $this->assertEquals($this->teamChittagong->id, $this->playerA1->fresh()->current_highest_bidder_id);
+    }
+
+    /**
+     * Test Self-Bid Prevention:
+     * A team cannot bid against itself when it is currently the highest bidder.
+     */
+    public function test_self_bid_prevention_rejects_duplicate_bids(): void
+    {
+        $this->auctionService->bringPlayerToStage($this->playerA1->id);
+
+        // Dhaka bids 550
+        $this->auctionService->placeBid($this->managerDhaka, $this->playerA1->id);
+
+        // Dhaka tries to bid again immediately
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage('already the highest bidder');
+
+        $this->auctionService->placeBid($this->managerDhaka, $this->playerA1->id);
+    }
+
+    /**
+     * Test One Player Per Category Rule:
+     * Once a team wins a player in Category A, it is locked out from bidding on other players in Category A.
+     */
+    public function test_one_player_per_category_rule_locks_out_winning_team(): void
+    {
+        // 1. Dhaka wins Player A1
+        $this->auctionService->bringPlayerToStage($this->playerA1->id);
+        $this->auctionService->placeBid($this->managerDhaka, $this->playerA1->id);
+        $this->auctionService->sellPlayer($this->playerA1->id);
+
+        $this->assertEquals('SOLD', $this->playerA1->fresh()->status);
+        $this->assertEquals($this->teamDhaka->id, $this->playerA1->fresh()->sold_to_team_id);
+        $this->assertEquals(550, $this->teamDhaka->fresh()->spent_budget);
+
+        // 2. Bring Player A2 (also Category A) to stage
+        $this->auctionService->bringPlayerToStage($this->playerA2->id);
+
+        // 3. Dhaka attempts to bid on Player A2 -> MUST BE REJECTED!
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage('already won a player in Category A');
+
+        $this->auctionService->placeBid($this->managerDhaka, $this->playerA2->id);
+    }
+
+    /**
+     * Test Dynamic Max-Bid Guard Prevents Overspending:
+     * If team has spent 2,750 TK on earlier players, its remaining budget is 2,250 TK.
+     * For Category B (needs C..I reserve = 1,750 TK), Max Bid is 500 TK.
+     * If current bid is 500 TK, next bid of 550 TK must be blocked.
+     */
+    public function test_dynamic_max_bid_guard_blocks_overbidding(): void
+    {
+        // Give Dhaka 2,750 TK spent budget
+        $this->teamDhaka->update(['spent_budget' => 2750]); // Remaining = 2,250 TK
+        $this->teamDhaka->refresh();
+
+        // For Category B, other unfilled categories are A, C, D, E, F, G, H, I.
+        // But suppose team already has player in A:
+        $this->playerA1->update([
+            'status' => 'SOLD',
+            'sold_to_team_id' => $this->teamDhaka->id,
+            'sold_price' => 2750,
+        ]);
+
+        // Now for Category B: other unfilled are C, D, E, F, G, H, I.
+        // Sum of C..I = 400 + 350 + 300 + 250 + 200 + 150 + 100 = 1,750 TK.
+        // Remaining = 2,250 TK.
+        // MaxBid in Cat B = 2,250 - 1,750 = 500 TK!
+        $guard = $this->teamDhaka->calculateDynamicMaxBid($this->categories['B']);
+        $this->assertEquals(500, $guard['max_bid']);
+
+        $this->auctionService->bringPlayerToStage($this->playerB1->id);
+
+        // Opening bid for Cat B is 500 TK (450 base + 50). 500 <= 500, so first bid is allowed!
+        $this->auctionService->placeBid($this->managerDhaka, $this->playerB1->id);
+
+        // Chittagong bids 550 TK
+        $this->auctionService->placeBid($this->managerChittagong, $this->playerB1->id);
+
+        // Next bid for Dhaka would be 600 TK, but Dhaka's max bid is 500 TK -> REJECTED!
+        $this->expectException(DomainException::class);
+        $this->expectExceptionMessage('exceeds dynamic max bid limit');
+
+        $this->auctionService->placeBid($this->managerDhaka, $this->playerB1->id);
+    }
+}
+
