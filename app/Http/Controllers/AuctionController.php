@@ -290,6 +290,54 @@ class AuctionController extends Controller
     }
 
     /**
+     * Admin: Update an existing player.
+     */
+    public function updatePlayer(Request $request, int $id): RedirectResponse
+    {
+        $this->authorizeAdmin($request);
+
+        $player = Player::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:100',
+            'category_id' => 'required|integer|exists:categories,id',
+            'role' => 'required|string|in:Batsman,Bowler,All-Rounder,Wicket-Keeper',
+            'batting_style' => 'nullable|string|max:50',
+            'bowling_style' => 'nullable|string|max:50',
+            'nationality' => 'nullable|string|max:50',
+            'jersey_number' => 'nullable|integer|min:0|max:999',
+            'matches_played' => 'nullable|integer|min:0',
+            'runs' => 'nullable|integer|min:0',
+            'batting_average' => 'nullable|numeric|min:0',
+            'strike_rate' => 'nullable|numeric|min:0',
+            'wickets' => 'nullable|integer|min:0',
+            'economy_rate' => 'nullable|numeric|min:0',
+        ]);
+
+        if ($player->status === 'SOLD' && $player->category_id !== (int) $validated['category_id']) {
+            return back()->withErrors(['category_id' => 'Cannot change the category of a player that is already sold.']);
+        }
+
+        $player->update([
+            'category_id' => $validated['category_id'],
+            'name' => $validated['name'],
+            'role' => $validated['role'],
+            'batting_style' => $validated['batting_style'] ?? 'Right-hand bat',
+            'bowling_style' => $validated['bowling_style'] ?? null,
+            'nationality' => $validated['nationality'] ?? 'Bangladesh',
+            'jersey_number' => $validated['jersey_number'] ?? null,
+            'matches_played' => $validated['matches_played'] ?? 0,
+            'runs' => $validated['runs'] ?? 0,
+            'batting_average' => $validated['batting_average'] ?? 0,
+            'strike_rate' => $validated['strike_rate'] ?? 0,
+            'wickets' => $validated['wickets'] ?? 0,
+            'economy_rate' => $validated['economy_rate'] ?? 0,
+        ]);
+
+        return back()->with('success', "Player '{$player->name}' updated successfully!");
+    }
+
+    /**
      * Instant Role / Team Switcher for seamless testing and demonstration.
      */
     public function switchUser(Request $request, int $userId): RedirectResponse

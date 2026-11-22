@@ -27,6 +27,7 @@ Route::middleware('auth')->group(function () {
 
     // Admin Player Management
     Route::post('/players', [AuctionController::class, 'storePlayer'])->name('players.store');
+    Route::put('/players/{id}', [AuctionController::class, 'updatePlayer'])->name('players.update');
     Route::delete('/players/{id}', [AuctionController::class, 'deletePlayer'])->name('players.destroy');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

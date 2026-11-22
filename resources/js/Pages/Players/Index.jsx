@@ -13,6 +13,7 @@ import {
     Flame, 
     ChevronRight,
     PlusCircle,
+    Pencil,
     Trash2,
     X,
     Sparkles,
@@ -25,8 +26,9 @@ export default function PlayersIndex({ players, categories, auth_user }) {
     const [selectedStatus, setSelectedStatus] = useState('ALL');
     const [selectedRole, setSelectedRole] = useState('ALL');
     
-    // Add Player Modal State
+    // Player Modal State (Add or Edit)
     const [modalOpen, setModalOpen] = useState(false);
+    const [editingPlayer, setEditingPlayer] = useState(null);
     const [submitting, setSubmitting] = useState(false);
     const [formErrors, setFormErrors] = useState({});
     const [formData, setFormData] = useState({
@@ -56,6 +58,51 @@ export default function PlayersIndex({ players, categories, auth_user }) {
         return matchesSearch && matchesCategory && matchesStatus && matchesRole;
     });
 
+    // Open Modal for Add
+    const handleOpenAdd = () => {
+        setEditingPlayer(null);
+        setFormErrors({});
+        setFormData({
+            name: '',
+            category_id: categories[0]?.id || '',
+            role: 'All-Rounder',
+            batting_style: 'Right-hand bat',
+            bowling_style: 'Right-arm medium-fast',
+            nationality: 'Bangladesh',
+            jersey_number: '',
+            matches_played: '',
+            runs: '',
+            batting_average: '',
+            strike_rate: '',
+            wickets: '',
+            economy_rate: '',
+        });
+        setModalOpen(true);
+    };
+
+    // Open Modal for Edit
+    const handleOpenEdit = (player) => {
+        setEditingPlayer(player);
+        setFormErrors({});
+        setFormData({
+            name: player.name || '',
+            category_id: player.category_id || categories[0]?.id || '',
+            role: player.role || 'All-Rounder',
+            batting_style: player.batting_style || 'Right-hand bat',
+            bowling_style: player.bowling_style || '',
+            nationality: player.nationality || 'Bangladesh',
+            jersey_number: player.jersey_number ?? '',
+            matches_played: player.matches_played ?? '',
+            runs: player.runs ?? '',
+            batting_average: player.batting_average ?? '',
+            strike_rate: player.strike_rate ?? '',
+            wickets: player.wickets ?? '',
+            economy_rate: player.economy_rate ?? '',
+        });
+        setModalOpen(true);
+    };
+
+    // Stage Action
     const handleBringToStage = (playerId) => {
         router.post(
             route('auction.stage'),
@@ -66,50 +113,52 @@ export default function PlayersIndex({ players, categories, auth_user }) {
         );
     };
 
+    // Delete Action
     const handleDeletePlayer = (playerId, name) => {
-        if (!confirm(`Are you sure you want to remove ${name} from the draft?`)) return;
+        if (!confirm(`Are you sure you want to remove "${name}" from the draft?`)) return;
 
         router.delete(route('players.destroy', playerId), {
             preserveScroll: true,
         });
     };
 
+    // Save (Create or Update)
     const handleSubmitPlayer = (e) => {
         e.preventDefault();
         setSubmitting(true);
         setFormErrors({});
 
-        router.post(route('players.store'), formData, {
-            preserveScroll: true,
-            onSuccess: () => {
-                setSubmitting(false);
-                setModalOpen(false);
-                setFormData({
-                    name: '',
-                    category_id: categories[0]?.id || '',
-                    role: 'All-Rounder',
-                    batting_style: 'Right-hand bat',
-                    bowling_style: 'Right-arm medium-fast',
-                    nationality: 'Bangladesh',
-                    jersey_number: '',
-                    matches_played: '',
-                    runs: '',
-                    batting_average: '',
-                    strike_rate: '',
-                    wickets: '',
-                    economy_rate: '',
-                });
-            },
-            onError: (errs) => {
-                setSubmitting(false);
-                setFormErrors(errs);
-            },
-        });
+        if (editingPlayer) {
+            router.put(route('players.update', editingPlayer.id), formData, {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setSubmitting(false);
+                    setModalOpen(false);
+                    setEditingPlayer(null);
+                },
+                onError: (errs) => {
+                    setSubmitting(false);
+                    setFormErrors(errs);
+                },
+            });
+        } else {
+            router.post(route('players.store'), formData, {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setSubmitting(false);
+                    setModalOpen(false);
+                },
+                onError: (errs) => {
+                    setSubmitting(false);
+                    setFormErrors(errs);
+                },
+            });
+        }
     };
 
     return (
         <div className="min-h-screen bg-black text-zinc-100 flex flex-col font-sans selection:bg-zinc-800">
-            <Head title="Player Catalog - PlayerDraft" />
+            <Head title="Player Catalog & Management - PlayerDraft" />
             <Navbar />
 
             <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
@@ -118,20 +167,20 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                     <div>
                         <div className="flex items-center space-x-2 text-xs font-mono text-zinc-500 uppercase tracking-widest mb-1">
                             <Users className="w-3.5 h-3.5 text-zinc-400" />
-                            <span>Player Database</span>
+                            <span>Player Database & Roster</span>
                         </div>
                         <h1 className="text-3xl font-extrabold font-mono text-white tracking-tight">
                             Official Auction Players ({players.length} Total)
                         </h1>
                         <p className="text-sm text-zinc-400 font-mono mt-1">
-                            Players organized category-wise from Category A to I. Admins can add or stage players.
+                            Organized by Category A to I. Admins can add, edit, delete, or stage players.
                         </p>
                     </div>
 
                     <div className="flex items-center space-x-3">
                         {auth_user?.role === 'ADMIN' && (
                             <button
-                                onClick={() => setModalOpen(true)}
+                                onClick={handleOpenAdd}
                                 className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs uppercase tracking-wider flex items-center space-x-2 transition-all shadow-lg shadow-emerald-950"
                             >
                                 <PlusCircle className="w-4 h-4" />
@@ -235,7 +284,7 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                 }`}
                             >
                                 <div className="space-y-4">
-                                    {/* Top Bar: Category Pill & Status Badge */}
+                                    {/* Top Bar: Category Pill & Admin Action Icons */}
                                     <div className="flex items-center justify-between">
                                         <span className="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 font-mono text-xs font-bold text-white uppercase tracking-wider">
                                             CAT {player.category?.code} • {player.category?.base_price} TK
@@ -257,14 +306,26 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                                 <span>{player.status}</span>
                                             </span>
 
-                                            {auth_user?.role === 'ADMIN' && !isSold && !isOnStage && (
-                                                <button
-                                                    onClick={() => handleDeletePlayer(player.id, player.name)}
-                                                    className="p-1 rounded text-zinc-600 hover:text-rose-400 transition-colors"
-                                                    title="Delete Player"
-                                                >
-                                                    <Trash2 className="w-3.5 h-3.5" />
-                                                </button>
+                                            {/* Admin Action Buttons (Edit & Delete) */}
+                                            {auth_user?.role === 'ADMIN' && (
+                                                <div className="flex items-center space-x-1 pl-1 border-l border-zinc-800">
+                                                    <button
+                                                        onClick={() => handleOpenEdit(player)}
+                                                        className="p-1.5 rounded hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors"
+                                                        title="Edit Player Details"
+                                                    >
+                                                        <Pencil className="w-3.5 h-3.5" />
+                                                    </button>
+                                                    {!isSold && !isOnStage && (
+                                                        <button
+                                                            onClick={() => handleDeletePlayer(player.id, player.name)}
+                                                            className="p-1.5 rounded hover:bg-rose-950/60 text-zinc-500 hover:text-rose-400 transition-colors"
+                                                            title="Delete Player"
+                                                        >
+                                                            <Trash2 className="w-3.5 h-3.5" />
+                                                        </button>
+                                                    )}
+                                                </div>
                                             )}
                                         </div>
                                     </div>
@@ -342,18 +403,29 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                 </div>
             </main>
 
-            {/* ADD PLAYER MODAL (CATEGORY-WISE) */}
+            {/* ADD OR EDIT PLAYER MODAL */}
             {modalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
                     <div className="bg-zinc-950 border border-zinc-800 rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
                         <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
                             <div>
                                 <h3 className="text-xl font-bold font-mono text-white flex items-center space-x-2">
-                                    <PlusCircle className="w-5 h-5 text-emerald-400" />
-                                    <span>Add Player Category-Wise</span>
+                                    {editingPlayer ? (
+                                        <>
+                                            <Pencil className="w-5 h-5 text-amber-400" />
+                                            <span>Edit Player: {editingPlayer.name}</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <PlusCircle className="w-5 h-5 text-emerald-400" />
+                                            <span>Add Player Category-Wise</span>
+                                        </>
+                                    )}
                                 </h3>
                                 <p className="text-xs font-mono text-zinc-400 mt-0.5">
-                                    Create a new player and assign them directly to an auction category.
+                                    {editingPlayer 
+                                        ? 'Update player details, category tier, or career statistics.' 
+                                        : 'Create a new player and assign them directly to an auction category.'}
                                 </p>
                             </div>
                             <button
@@ -374,7 +446,8 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                     value={formData.category_id}
                                     onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
                                     required
-                                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white focus:border-white focus:ring-0"
+                                    disabled={editingPlayer && editingPlayer.status === 'SOLD'}
+                                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white focus:border-white focus:ring-0 disabled:opacity-50"
                                 >
                                     {categories.map((c) => (
                                         <option key={c.id} value={c.id}>
@@ -396,7 +469,7 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                     <input
                                         type="text"
                                         required
-                                        placeholder="e.g. Virat Kohli / Shakib Al Hasan"
+                                        placeholder="e.g. Shakib Al Hasan / Virat Kohli"
                                         value={formData.name}
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                         className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white focus:border-white focus:ring-0"
@@ -575,7 +648,11 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                     disabled={submitting}
                                     className="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50"
                                 >
-                                    {submitting ? 'Saving Player...' : 'Save Player to Category'}
+                                    {submitting 
+                                        ? 'Saving Changes...' 
+                                        : editingPlayer 
+                                        ? 'Update Player' 
+                                        : 'Save Player to Category'}
                                 </button>
                             </div>
                         </form>

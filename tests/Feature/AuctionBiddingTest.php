@@ -342,5 +342,40 @@ class AuctionBiddingTest extends TestCase
         $response->assertForbidden();
         $this->assertNull(Player::where('name', 'Unauthorized Player')->first());
     }
+
+    /**
+     * Test Admin can update an existing player.
+     */
+    public function test_admin_can_update_player(): void
+    {
+        $response = $this->actingAs($this->admin)->put("/players/{$this->playerA1->id}", [
+            'name' => 'Player A1 Renamed',
+            'category_id' => $this->categories['B']->id,
+            'role' => 'Batsman',
+            'batting_style' => 'Left-hand bat',
+            'bowling_style' => 'Right-arm offbreak',
+            'jersey_number' => 10,
+        ]);
+
+        $response->assertRedirect();
+
+        $updated = $this->playerA1->fresh();
+        $this->assertEquals('Player A1 Renamed', $updated->name);
+        $this->assertEquals($this->categories['B']->id, $updated->category_id);
+        $this->assertEquals('Batsman', $updated->role);
+    }
+
+    /**
+     * Test Admin can delete an upcoming player.
+     */
+    public function test_admin_can_delete_upcoming_player(): void
+    {
+        $playerId = $this->playerA2->id;
+
+        $response = $this->actingAs($this->admin)->delete("/players/{$playerId}");
+
+        $response->assertRedirect();
+        $this->assertNull(Player::find($playerId));
+    }
 }
 
