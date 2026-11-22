@@ -11,7 +11,12 @@ import {
     XCircle, 
     Clock, 
     Flame, 
-    ChevronRight 
+    ChevronRight,
+    PlusCircle,
+    Trash2,
+    X,
+    Sparkles,
+    AlertCircle
 } from 'lucide-react';
 
 export default function PlayersIndex({ players, categories, auth_user }) {
@@ -19,6 +24,26 @@ export default function PlayersIndex({ players, categories, auth_user }) {
     const [selectedCategory, setSelectedCategory] = useState('ALL');
     const [selectedStatus, setSelectedStatus] = useState('ALL');
     const [selectedRole, setSelectedRole] = useState('ALL');
+    
+    // Add Player Modal State
+    const [modalOpen, setModalOpen] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [formErrors, setFormErrors] = useState({});
+    const [formData, setFormData] = useState({
+        name: '',
+        category_id: categories[0]?.id || '',
+        role: 'All-Rounder',
+        batting_style: 'Right-hand bat',
+        bowling_style: 'Right-arm medium-fast',
+        nationality: 'Bangladesh',
+        jersey_number: '',
+        matches_played: '',
+        runs: '',
+        batting_average: '',
+        strike_rate: '',
+        wickets: '',
+        economy_rate: '',
+    });
 
     // Filter players
     const filteredPlayers = players.filter((p) => {
@@ -41,6 +66,47 @@ export default function PlayersIndex({ players, categories, auth_user }) {
         );
     };
 
+    const handleDeletePlayer = (playerId, name) => {
+        if (!confirm(`Are you sure you want to remove ${name} from the draft?`)) return;
+
+        router.delete(route('players.destroy', playerId), {
+            preserveScroll: true,
+        });
+    };
+
+    const handleSubmitPlayer = (e) => {
+        e.preventDefault();
+        setSubmitting(true);
+        setFormErrors({});
+
+        router.post(route('players.store'), formData, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setSubmitting(false);
+                setModalOpen(false);
+                setFormData({
+                    name: '',
+                    category_id: categories[0]?.id || '',
+                    role: 'All-Rounder',
+                    batting_style: 'Right-hand bat',
+                    bowling_style: 'Right-arm medium-fast',
+                    nationality: 'Bangladesh',
+                    jersey_number: '',
+                    matches_played: '',
+                    runs: '',
+                    batting_average: '',
+                    strike_rate: '',
+                    wickets: '',
+                    economy_rate: '',
+                });
+            },
+            onError: (errs) => {
+                setSubmitting(false);
+                setFormErrors(errs);
+            },
+        });
+    };
+
     return (
         <div className="min-h-screen bg-black text-zinc-100 flex flex-col font-sans selection:bg-zinc-800">
             <Head title="Player Catalog - PlayerDraft" />
@@ -55,20 +121,32 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                             <span>Player Database</span>
                         </div>
                         <h1 className="text-3xl font-extrabold font-mono text-white tracking-tight">
-                            54 Official Auction Players
+                            Official Auction Players ({players.length} Total)
                         </h1>
                         <p className="text-sm text-zinc-400 font-mono mt-1">
-                            Strictly 6 players per category (A to I). Ordered by player expertise and tier.
+                            Players organized category-wise from Category A to I. Admins can add or stage players.
                         </p>
                     </div>
 
-                    <Link
-                        href="/"
-                        className="self-start md:self-auto px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 hover:text-white flex items-center space-x-2 transition-colors"
-                    >
-                        <ArrowLeft className="w-4 h-4" />
-                        <span>Return to Live Stage</span>
-                    </Link>
+                    <div className="flex items-center space-x-3">
+                        {auth_user?.role === 'ADMIN' && (
+                            <button
+                                onClick={() => setModalOpen(true)}
+                                className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs uppercase tracking-wider flex items-center space-x-2 transition-all shadow-lg shadow-emerald-950"
+                            >
+                                <PlusCircle className="w-4 h-4" />
+                                <span>Add New Player</span>
+                            </button>
+                        )}
+
+                        <Link
+                            href="/"
+                            className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 hover:text-white flex items-center space-x-2 transition-colors"
+                        >
+                            <ArrowLeft className="w-4 h-4" />
+                            <span>Return to Live Stage</span>
+                        </Link>
+                    </div>
                 </div>
 
                 {/* Filters Ribbon */}
@@ -159,24 +237,36 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                 <div className="space-y-4">
                                     {/* Top Bar: Category Pill & Status Badge */}
                                     <div className="flex items-center justify-between">
-                                        <span className="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 font-mono text-[10px] font-bold text-white uppercase tracking-wider">
+                                        <span className="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 font-mono text-xs font-bold text-white uppercase tracking-wider">
                                             CAT {player.category?.code} • {player.category?.base_price} TK
                                         </span>
 
-                                        <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase tracking-wider flex items-center space-x-1 ${
-                                            isOnStage 
-                                                ? 'bg-emerald-950 border border-emerald-500/50 text-emerald-400 animate-pulse'
-                                                : isSold 
-                                                ? 'bg-zinc-900 border border-zinc-750 text-zinc-300' 
-                                                : isUnsold 
-                                                ? 'bg-rose-950/60 border border-rose-800/40 text-rose-400' 
-                                                : 'bg-zinc-900 text-zinc-500'
-                                        }`}>
-                                            {isOnStage && <Flame className="w-3 h-3 text-emerald-400" />}
-                                            {isSold && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
-                                            {isUnsold && <XCircle className="w-3 h-3 text-rose-400" />}
-                                            <span>{player.status}</span>
-                                        </span>
+                                        <div className="flex items-center space-x-2">
+                                            <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase tracking-wider flex items-center space-x-1 ${
+                                                isOnStage 
+                                                    ? 'bg-emerald-950 border border-emerald-500/50 text-emerald-400 animate-pulse'
+                                                    : isSold 
+                                                    ? 'bg-zinc-900 border border-zinc-750 text-zinc-300' 
+                                                    : isUnsold 
+                                                    ? 'bg-rose-950/60 border border-rose-800/40 text-rose-400' 
+                                                    : 'bg-zinc-900 text-zinc-500'
+                                            }`}>
+                                                {isOnStage && <Flame className="w-3 h-3 text-emerald-400" />}
+                                                {isSold && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
+                                                {isUnsold && <XCircle className="w-3 h-3 text-rose-400" />}
+                                                <span>{player.status}</span>
+                                            </span>
+
+                                            {auth_user?.role === 'ADMIN' && !isSold && !isOnStage && (
+                                                <button
+                                                    onClick={() => handleDeletePlayer(player.id, player.name)}
+                                                    className="p-1 rounded text-zinc-600 hover:text-rose-400 transition-colors"
+                                                    title="Delete Player"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </button>
+                                            )}
+                                        </div>
                                     </div>
 
                                     {/* Player Name & Role */}
@@ -251,7 +341,247 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                     })}
                 </div>
             </main>
+
+            {/* ADD PLAYER MODAL (CATEGORY-WISE) */}
+            {modalOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+                    <div className="bg-zinc-950 border border-zinc-800 rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+                        <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
+                            <div>
+                                <h3 className="text-xl font-bold font-mono text-white flex items-center space-x-2">
+                                    <PlusCircle className="w-5 h-5 text-emerald-400" />
+                                    <span>Add Player Category-Wise</span>
+                                </h3>
+                                <p className="text-xs font-mono text-zinc-400 mt-0.5">
+                                    Create a new player and assign them directly to an auction category.
+                                </p>
+                            </div>
+                            <button
+                                onClick={() => setModalOpen(false)}
+                                className="p-1 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-900 transition-colors"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleSubmitPlayer} className="space-y-5">
+                            {/* Category Selection */}
+                            <div>
+                                <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
+                                    Select Category *
+                                </label>
+                                <select
+                                    value={formData.category_id}
+                                    onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
+                                    required
+                                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white focus:border-white focus:ring-0"
+                                >
+                                    {categories.map((c) => (
+                                        <option key={c.id} value={c.id}>
+                                            Category {c.code} — Base: {c.base_price} TK | Opening: {c.opening_bid} TK ({c.name})
+                                        </option>
+                                    ))}
+                                </select>
+                                {formErrors.category_id && (
+                                    <span className="text-xs text-rose-400 mt-1 block">{formErrors.category_id}</span>
+                                )}
+                            </div>
+
+                            {/* Player Name & Role */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
+                                        Player Full Name *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        required
+                                        placeholder="e.g. Virat Kohli / Shakib Al Hasan"
+                                        value={formData.name}
+                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white focus:border-white focus:ring-0"
+                                    />
+                                    {formErrors.name && (
+                                        <span className="text-xs text-rose-400 mt-1 block">{formErrors.name}</span>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
+                                        Playing Role *
+                                    </label>
+                                    <select
+                                        value={formData.role}
+                                        onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white focus:border-white focus:ring-0"
+                                    >
+                                        <option value="All-Rounder">All-Rounder</option>
+                                        <option value="Batsman">Batsman</option>
+                                        <option value="Bowler">Bowler</option>
+                                        <option value="Wicket-Keeper">Wicket-Keeper</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            {/* Batting & Bowling Style */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
+                                        Batting Style
+                                    </label>
+                                    <select
+                                        value={formData.batting_style}
+                                        onChange={(e) => setFormData({ ...formData, batting_style: e.target.value })}
+                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white focus:border-white focus:ring-0"
+                                    >
+                                        <option value="Right-hand bat">Right-hand bat</option>
+                                        <option value="Left-hand bat">Left-hand bat</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
+                                        Bowling Style
+                                    </label>
+                                    <input
+                                        type="text"
+                                        placeholder="e.g. Right-arm fast / Off break"
+                                        value={formData.bowling_style}
+                                        onChange={(e) => setFormData({ ...formData, bowling_style: e.target.value })}
+                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white focus:border-white focus:ring-0"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Jersey & Nationality */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
+                                        Jersey Number
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        max="999"
+                                        placeholder="e.g. 7, 18, 75"
+                                        value={formData.jersey_number}
+                                        onChange={(e) => setFormData({ ...formData, jersey_number: e.target.value })}
+                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white focus:border-white focus:ring-0"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
+                                        Nationality
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.nationality}
+                                        onChange={(e) => setFormData({ ...formData, nationality: e.target.value })}
+                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white focus:border-white focus:ring-0"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Statistics Grid */}
+                            <div>
+                                <label className="block text-xs font-mono uppercase tracking-wider text-zinc-400 mb-2">
+                                    Career Statistics (Optional)
+                                </label>
+                                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                                    <div>
+                                        <span className="text-[10px] text-zinc-500 uppercase font-mono block mb-1">Matches</span>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            placeholder="0"
+                                            value={formData.matches_played}
+                                            onChange={(e) => setFormData({ ...formData, matches_played: e.target.value })}
+                                            className="w-full bg-zinc-900 border border-zinc-800 rounded p-2 text-xs font-mono text-white text-center"
+                                        />
+                                    </div>
+                                    <div>
+                                        <span className="text-[10px] text-zinc-500 uppercase font-mono block mb-1">Runs</span>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            placeholder="0"
+                                            value={formData.runs}
+                                            onChange={(e) => setFormData({ ...formData, runs: e.target.value })}
+                                            className="w-full bg-zinc-900 border border-zinc-800 rounded p-2 text-xs font-mono text-white text-center"
+                                        />
+                                    </div>
+                                    <div>
+                                        <span className="text-[10px] text-zinc-500 uppercase font-mono block mb-1">Bat Avg</span>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            placeholder="0.0"
+                                            value={formData.batting_average}
+                                            onChange={(e) => setFormData({ ...formData, batting_average: e.target.value })}
+                                            className="w-full bg-zinc-900 border border-zinc-800 rounded p-2 text-xs font-mono text-white text-center"
+                                        />
+                                    </div>
+                                    <div>
+                                        <span className="text-[10px] text-zinc-500 uppercase font-mono block mb-1">Strike Rate</span>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            placeholder="0.0"
+                                            value={formData.strike_rate}
+                                            onChange={(e) => setFormData({ ...formData, strike_rate: e.target.value })}
+                                            className="w-full bg-zinc-900 border border-zinc-800 rounded p-2 text-xs font-mono text-white text-center"
+                                        />
+                                    </div>
+                                    <div>
+                                        <span className="text-[10px] text-zinc-500 uppercase font-mono block mb-1">Wickets</span>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            placeholder="0"
+                                            value={formData.wickets}
+                                            onChange={(e) => setFormData({ ...formData, wickets: e.target.value })}
+                                            className="w-full bg-zinc-900 border border-zinc-800 rounded p-2 text-xs font-mono text-white text-center"
+                                        />
+                                    </div>
+                                    <div>
+                                        <span className="text-[10px] text-zinc-500 uppercase font-mono block mb-1">Economy</span>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            min="0"
+                                            placeholder="0.0"
+                                            value={formData.economy_rate}
+                                            onChange={(e) => setFormData({ ...formData, economy_rate: e.target.value })}
+                                            className="w-full bg-zinc-900 border border-zinc-800 rounded p-2 text-xs font-mono text-white text-center"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Form Actions */}
+                            <div className="flex justify-end space-x-3 pt-4 border-t border-zinc-850">
+                                <button
+                                    type="button"
+                                    onClick={() => setModalOpen(false)}
+                                    className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-mono text-xs"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={submitting}
+                                    className="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50"
+                                >
+                                    {submitting ? 'Saving Player...' : 'Save Player to Category'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
-

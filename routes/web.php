@@ -25,6 +25,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/auction/timer', [AuctionController::class, 'syncTimer'])->name('auction.timer');
     Route::post('/auction/reset', [AuctionController::class, 'reset'])->name('auction.reset');
 
+    // Admin Player Management
+    Route::post('/players', [AuctionController::class, 'storePlayer'])->name('players.store');
+    Route::delete('/players/{id}', [AuctionController::class, 'deletePlayer'])->name('players.destroy');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

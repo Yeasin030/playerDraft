@@ -298,5 +298,49 @@ class AuctionBiddingTest extends TestCase
         $response->assertRedirect();
         $this->assertEquals('IDLE', AuctionState::current()->status);
     }
+
+    /**
+     * Test Admin can create a player category-wise.
+     */
+    public function test_admin_can_add_player_category_wise(): void
+    {
+        $response = $this->actingAs($this->admin)->post('/players', [
+            'name' => 'Custom Superstar',
+            'category_id' => $this->categories['A']->id,
+            'role' => 'All-Rounder',
+            'batting_style' => 'Right-hand bat',
+            'bowling_style' => 'Right-arm fast',
+            'jersey_number' => 99,
+            'matches_played' => 100,
+            'runs' => 3000,
+            'batting_average' => 35.5,
+            'strike_rate' => 140.0,
+            'wickets' => 120,
+            'economy_rate' => 7.2,
+        ]);
+
+        $response->assertRedirect();
+
+        $player = Player::where('name', 'Custom Superstar')->first();
+        $this->assertNotNull($player);
+        $this->assertEquals($this->categories['A']->id, $player->category_id);
+        $this->assertEquals('UPCOMING', $player->status);
+        $this->assertEquals('All-Rounder', $player->role);
+    }
+
+    /**
+     * Test Non-Admin cannot add a player.
+     */
+    public function test_non_admin_cannot_add_player(): void
+    {
+        $response = $this->actingAs($this->managerDhaka)->post('/players', [
+            'name' => 'Unauthorized Player',
+            'category_id' => $this->categories['A']->id,
+            'role' => 'Batsman',
+        ]);
+
+        $response->assertForbidden();
+        $this->assertNull(Player::where('name', 'Unauthorized Player')->first());
+    }
 }
 
