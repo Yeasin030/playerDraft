@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { Link, usePage, router } from '@inertiajs/react';
-import { 
-    Radio, 
-    Users, 
-    Shield, 
-    Volume2, 
-    VolumeX, 
-    ChevronDown, 
-    LogOut, 
-    UserCheck, 
-    Layers, 
+import {
+    Radio,
+    Users,
+    Shield,
+    Volume2,
+    VolumeX,
+    ChevronDown,
+    LogOut,
+    UserCheck,
+    Layers,
     CircleDot,
     Tv
 } from 'lucide-react';
@@ -147,9 +147,9 @@ export default function Navbar({ wsConnected = true }) {
 
                             {switchOpen && (
                                 <>
-                                    <div 
-                                        className="fixed inset-0 z-40" 
-                                        onClick={() => setSwitchOpen(false)} 
+                                    <div
+                                        className="fixed inset-0 z-40"
+                                        onClick={() => setSwitchOpen(false)}
                                     />
                                     <div className="absolute right-0 mt-2 w-72 rounded-xl bg-[#050e24] border border-blue-900/80 shadow-2xl py-2 z-50 text-xs">
                                         <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-sky-400 border-b border-blue-900/60 mb-1 font-bold">
@@ -166,7 +166,7 @@ export default function Navbar({ wsConnected = true }) {
                                                     }`}
                                                 >
                                                     <div className="flex items-center space-x-2.5">
-                                                        <span 
+                                                        <span
                                                             className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                                                             style={{ backgroundColor: u.team_color || '#38bdf8' }}
                                                         />

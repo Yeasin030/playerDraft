@@ -32,6 +32,10 @@ class AuctionController extends Controller
 
         return Inertia::render('Auction/Index', [
             'auction' => $payload,
+            'currentUser' => $payload['auth_user'],
+            'categories' => $payload['categories'],
+            'upcomingPlayers' => $payload['upcoming_players'],
+            'teams' => $payload['teams'],
         ]);
     }
 

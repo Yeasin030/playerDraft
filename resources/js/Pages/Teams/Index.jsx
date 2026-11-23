@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import Navbar from '@/Components/Navbar';
-import { 
-    Shield, 
-    Users, 
-    CheckCircle2, 
-    AlertCircle, 
+import {
+    Shield,
+    Users,
+    CheckCircle2,
+    AlertCircle,
     ArrowLeft,
     PlusCircle,
     Pencil,
@@ -236,7 +236,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                         });
 
                         return (
-                            <div 
+                            <div
                                 key={team.id}
                                 className="bg-[#061129] rounded-2xl border border-blue-900/50 hover:border-cyan-500/40 overflow-hidden shadow-2xl flex flex-col justify-between transition-colors"
                             >
@@ -245,14 +245,14 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                     <div className="p-5 border-b border-blue-900/50 bg-[#08183a]/70 flex items-center justify-between">
                                         <div className="flex items-center space-x-3.5">
                                             {team.logo ? (
-                                                <img 
-                                                    src={team.logo} 
-                                                    alt={team.name} 
+                                                <img
+                                                    src={team.logo}
+                                                    alt={team.name}
                                                     className="w-12 h-12 rounded-xl object-contain bg-[#040e24] border border-blue-800/60 p-1 shadow-md flex-shrink-0"
                                                     onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                                 />
                                             ) : (
-                                                <div 
+                                                <div
                                                     className="w-12 h-12 rounded-xl flex items-center justify-center font-black font-mono text-sm text-white shadow-md flex-shrink-0 border border-white/20"
                                                     style={{ backgroundColor: team.color }}
                                                 >
@@ -264,7 +264,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                                     <h2 className="font-extrabold font-mono text-lg text-white">
                                                         {team.name}
                                                     </h2>
-                                                    <span 
+                                                    <span
                                                         className="w-2.5 h-2.5 rounded-full inline-block flex-shrink-0"
                                                         style={{ backgroundColor: team.color }}
                                                         title={`Team Color: ${team.color}`}
@@ -502,13 +502,13 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                     {/* Logo Preview Box */}
                                     <div className="w-16 h-16 rounded-xl border border-blue-800 bg-[#040e24] flex items-center justify-center overflow-hidden flex-shrink-0 p-1 shadow-inner">
                                         {formData.logo_preview ? (
-                                            <img 
-                                                src={formData.logo_preview} 
-                                                alt="Logo Preview" 
+                                            <img
+                                                src={formData.logo_preview}
+                                                alt="Logo Preview"
                                                 className="w-full h-full object-contain"
                                             />
                                         ) : (
-                                            <div 
+                                            <div
                                                 className="w-full h-full rounded-lg flex items-center justify-center font-mono font-black text-xs text-white"
                                                 style={{ backgroundColor: formData.color }}
                                             >
@@ -523,26 +523,26 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                             <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-[#071330] hover:bg-blue-900 text-xs font-mono text-white flex items-center space-x-1.5 border border-blue-800 transition-colors">
                                                 <Upload className="w-3.5 h-3.5 text-cyan-400" />
                                                 <span>Upload Image (PNG/JPG/SVG)</span>
-                                                <input 
-                                                    type="file" 
-                                                    accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif" 
-                                                    onChange={handleFileChange} 
-                                                    className="hidden" 
+                                                <input
+                                                    type="file"
+                                                    accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif"
+                                                    onChange={handleFileChange}
+                                                    className="hidden"
                                                 />
                                             </label>
                                         </div>
 
                                         <div className="flex items-center space-x-1.5">
                                             <LinkIcon className="w-3.5 h-3.5 text-sky-500 flex-shrink-0" />
-                                            <input 
+                                            <input
                                                 type="text"
                                                 placeholder="Or paste image URL (e.g. /storage/... or https://...)"
                                                 value={formData.logo_url}
-                                                onChange={(e) => setFormData({ 
-                                                    ...formData, 
-                                                    logo_url: e.target.value, 
+                                                onChange={(e) => setFormData({
+                                                    ...formData,
+                                                    logo_url: e.target.value,
                                                     logo_file: null,
-                                                    logo_preview: e.target.value 
+                                                    logo_preview: e.target.value
                                                 })}
                                                 className="w-full bg-[#040e24] border border-blue-900/70 rounded-lg px-2.5 py-1 text-[11px] font-mono text-slate-200 placeholder-slate-500 focus:border-cyan-400 focus:ring-0"
                                             />
@@ -668,11 +668,11 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                     disabled={submitting}
                                     className="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-mono font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50 shadow-lg shadow-blue-950"
                                 >
-                                    {submitting 
-                                        ? 'Saving Franchise...' 
-                                        : editingTeam 
-                                        ? 'Update Team' 
-                                        : 'Create Team Franchise'}
+                                    {submitting
+                                        ? 'Saving Franchise...'
+                                        : editingTeam
+                                            ? 'Update Team'
+                                            : 'Create Team Franchise'}
                                 </button>
                             </div>
                         </form>

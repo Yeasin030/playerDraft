@@ -6,9 +6,9 @@ import { Flame, CheckCircle2, Trophy, Clock, Sparkles } from 'lucide-react';
  * Replicating official Star Sports / IPL Auction TV Graphic
  * in an elite Navy Blue & Electric Cyan sports broadcast aesthetic.
  */
-export default function BroadcastPlayerCard({ 
-    player, 
-    timerSeconds = null, 
+export default function BroadcastPlayerCard({
+    player,
+    timerSeconds = null,
     variant = 'standard' // 'standard' (Auction Floor) | 'projector' (Audience Big Screen) | 'compact'
 }) {
     if (!player) return null;
@@ -16,12 +16,12 @@ export default function BroadcastPlayerCard({
     const isSold = player.status === 'SOLD';
     const isLeading = Boolean(player.current_highest_bidder);
     const leadingTeam = player.current_highest_bidder || (isSold ? player.sold_to_team : null);
-    
-    const displayAmount = player.current_bid 
-        ? player.current_bid 
-        : isSold 
-        ? (player.sold_price || player.current_bid || player.opening_bid)
-        : player.opening_bid;
+
+    const displayAmount = player.current_bid
+        ? player.current_bid
+        : isSold
+            ? (player.sold_price || player.current_bid || player.opening_bid)
+            : player.opening_bid;
 
     const isProjector = variant === 'projector';
 
@@ -31,12 +31,12 @@ export default function BroadcastPlayerCard({
         }`}>
             {/* Split 2-Panel Card Container */}
             <div className="relative bg-gradient-to-br from-[#ffffff] via-[#f8fafc] to-[#f0f9ff] text-slate-900 flex flex-col md:flex-row items-stretch min-h-[380px] md:min-h-[420px] overflow-hidden">
-                
+
                 {/* ======================================================== */}
                 {/* 1. LEFT PANEL: DATA, BID RIBBON, NAME, STATS & TEAM */}
                 {/* ======================================================== */}
                 <div className="relative flex-1 p-5 sm:p-7 md:p-8 flex flex-col justify-between z-10">
-                    
+
                     {/* Halftone Dot Grid Accents (Top Left) */}
                     <div className="absolute top-3 left-3 opacity-25 pointer-events-none">
                         <svg width="70" height="70" viewBox="0 0 70 70" fill="#0284c7">
@@ -104,7 +104,7 @@ export default function BroadcastPlayerCard({
                     {/* MIDDLE SECTION: THE GIANT BID AMOUNT ANGLED RIBBON */}
                     {/* ======================================================== */}
                     <div className="my-4 relative z-10">
-                        <div 
+                        <div
                             className="relative inline-block py-2.5 px-6 sm:px-8 bg-gradient-to-r from-[#0369a1] via-[#0284c7] to-[#0c4a6e] text-white shadow-2xl rounded-r-lg"
                             style={{
                                 clipPath: 'polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%)',
@@ -122,7 +122,7 @@ export default function BroadcastPlayerCard({
                                     TK
                                 </span>
                             </div>
-                            
+
                             {/* Bid State Label */}
                             <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-cyan-200 font-extrabold mt-0.5 flex items-center space-x-1.5">
                                 {isSold ? (
@@ -208,7 +208,7 @@ export default function BroadcastPlayerCard({
                             </svg>
                         </div>
 
-                        <div 
+                        <div
                             className="bg-gradient-to-r from-[#040e26] via-[#081b45] to-[#030919] text-white px-6 py-3.5 border-t-2 border-cyan-400 flex items-center justify-between relative z-10 shadow-lg"
                             style={{
                                 clipPath: 'polygon(0 0, calc(100% - 24px) 0, 100% 100%, 0 100%)',
@@ -217,13 +217,13 @@ export default function BroadcastPlayerCard({
                             <div className="flex items-center space-x-3.5">
                                 {/* Team Logo / Emblem */}
                                 {leadingTeam?.logo ? (
-                                    <img 
-                                        src={leadingTeam.logo} 
-                                        alt={leadingTeam.name} 
+                                    <img
+                                        src={leadingTeam.logo}
+                                        alt={leadingTeam.name}
                                         className="w-11 h-11 rounded-lg object-contain bg-[#06122d] border border-sky-500/40 p-1 flex-shrink-0 shadow-lg"
                                     />
                                 ) : leadingTeam ? (
-                                    <div 
+                                    <div
                                         className="w-11 h-11 rounded-lg flex items-center justify-center font-mono font-black text-xs text-white flex-shrink-0 shadow-lg"
                                         style={{ backgroundColor: leadingTeam.color || '#0284c7' }}
                                     >
@@ -274,7 +274,7 @@ export default function BroadcastPlayerCard({
                 {/* ======================================================== */}
                 {/* 2. RIGHT PANEL: PLAYER IMAGE CUTOUT WITH ANGLED FRAME */}
                 {/* ======================================================== */}
-                <div 
+                <div
                     className="relative w-full md:w-[46%] lg:w-[48%] min-h-[320px] md:min-h-full bg-gradient-to-tr from-[#020617] via-[#071536] to-[#0d2763] flex items-end justify-center overflow-hidden border-t md:border-t-0 md:border-l-4 border-sky-500 shadow-2xl"
                     style={{
                         clipPath: 'polygon(10% 0, 100% 0, 100% 100%, 0% 100%)',
@@ -299,8 +299,8 @@ export default function BroadcastPlayerCard({
 
                     {/* Player Image or Professional Silhouette */}
                     {player.image_url ? (
-                        <img 
-                            src={player.image_url} 
+                        <img
+                            src={player.image_url}
                             alt={player.name}
                             className="relative z-10 w-full h-full max-h-[460px] object-cover object-top drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)] transition-transform duration-500 hover:scale-105"
                         />
@@ -338,13 +338,12 @@ export default function BroadcastPlayerCard({
                     {/* Timer Clock Float (If provided) */}
                     {timerSeconds !== null && (
                         <div className="absolute top-4 left-6 z-30">
-                            <div className={`px-3 py-1.5 rounded-full font-mono font-black text-xs shadow-xl border backdrop-blur-md flex items-center space-x-1.5 ${
-                                timerSeconds <= 5 
-                                    ? 'bg-rose-950/95 border-rose-500 text-rose-300 animate-pulse shadow-[0_0_15px_#f43f5e]' 
-                                    : timerSeconds <= 10 
-                                    ? 'bg-amber-950/95 border-amber-500 text-amber-300 shadow-[0_0_15px_#f59e0b]' 
+                            <div className={`px-3 py-1.5 rounded-full font-mono font-black text-xs shadow-xl border backdrop-blur-md flex items-center space-x-1.5 ${timerSeconds <= 5
+                                ? 'bg-rose-950/95 border-rose-500 text-rose-300 animate-pulse shadow-[0_0_15px_#f43f5e]'
+                                : timerSeconds <= 10
+                                    ? 'bg-amber-950/95 border-amber-500 text-amber-300 shadow-[0_0_15px_#f59e0b]'
                                     : 'bg-[#06122d]/95 border-sky-500 text-sky-200 shadow-[0_0_12px_rgba(56,189,248,0.25)]'
-                            }`}>
+                                }`}>
                                 <Clock className="w-3.5 h-3.5" />
                                 <span>{timerSeconds}s</span>
                             </div>

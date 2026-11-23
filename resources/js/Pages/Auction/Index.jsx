@@ -1,23 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import Navbar from '@/Components/Navbar';
 import BroadcastPlayerCard from '@/Components/BroadcastPlayerCard';
 import { sound } from '@/Components/SoundEffects';
 import confetti from 'canvas-confetti';
-import { 
-    Gavel, 
-    TrendingUp, 
-    Clock, 
-    Shield, 
-    Users, 
-    AlertCircle, 
-    CheckCircle2, 
-    XCircle, 
-    Award, 
-    Flame, 
-    RotateCcw, 
-    ChevronRight, 
-    Zap, 
+import {
+    Gavel,
+    TrendingUp,
+    Clock,
+    Shield,
+    Users,
+    AlertCircle,
+    CheckCircle2,
+    XCircle,
+    Award,
+    Flame,
+    RotateCcw,
+    ChevronRight,
+    Zap,
     Lock,
     Sparkles,
     Radio,
@@ -29,20 +29,47 @@ import {
     Keyboard
 } from 'lucide-react';
 
-export default function AuctionIndex({ auction, currentUser, categories, upcomingPlayers }) {
+export default function AuctionIndex({ 
+    auction = {}, 
+    currentUser: propUser, 
+    categories: propCategories, 
+    upcomingPlayers: propUpcomingPlayers,
+    teams: propTeams,
+}) {
+    const { auth } = usePage().props;
+    const currentUser = propUser ?? auth?.user ?? auction?.auth_user ?? null;
+    const categories = propCategories ?? auction?.categories ?? [];
+    const [upcomingPlayers, setUpcomingPlayers] = useState(propUpcomingPlayers ?? auction?.upcoming_players ?? []);
+
     // Reactive State
-    const [currentPlayer, setCurrentPlayer] = useState(auction.current_player);
-    const [currentCategory, setCurrentCategory] = useState(auction.current_category);
-    const [state, setState] = useState(auction.state);
-    const [recentBids, setRecentBids] = useState(auction.recent_bids || []);
-    const [teams, setTeams] = useState(auction.teams_summary || []);
-    const [stats, setStats] = useState(auction.stats || {});
-    const [timerSeconds, setTimerSeconds] = useState(auction.state.timer_seconds || 20);
-    const [isTimerRunning, setIsTimerRunning] = useState(auction.state.is_timer_running || false);
+    const [currentPlayer, setCurrentPlayer] = useState(auction?.current_player ?? null);
+    const [currentCategory, setCurrentCategory] = useState(auction?.current_category ?? null);
+    const [state, setState] = useState(auction?.state ?? { status: 'IDLE', timer_seconds: 20, is_timer_running: false });
+    const [recentBids, setRecentBids] = useState(auction?.recent_bids ?? []);
+    const [teams, setTeams] = useState(propTeams ?? auction?.teams ?? auction?.teams_summary ?? []);
+    const [stats, setStats] = useState(auction?.stats ?? {});
+    const [timerSeconds, setTimerSeconds] = useState(auction?.state?.timer_seconds ?? 20);
+    const [isTimerRunning, setIsTimerRunning] = useState(auction?.state?.is_timer_running ?? false);
     const [isBidding, setIsBidding] = useState(false);
     const [selectedAdminTeam, setSelectedAdminTeam] = useState(teams[0]?.id || '');
     const [notification, setNotification] = useState(null);
     const [resetModalOpen, setResetModalOpen] = useState(false);
+
+    // Keep upcomingPlayers in sync if props change
+    useEffect(() => {
+        if (propUpcomingPlayers) {
+            setUpcomingPlayers(propUpcomingPlayers);
+        } else if (auction?.upcoming_players) {
+            setUpcomingPlayers(auction.upcoming_players);
+        }
+    }, [propUpcomingPlayers, auction?.upcoming_players]);
+
+    // Ensure selectedAdminTeam is set when teams load
+    useEffect(() => {
+        if (!selectedAdminTeam && teams.length > 0) {
+            setSelectedAdminTeam(teams[0].id);
+        }
+    }, [teams, selectedAdminTeam]);
 
     // Timer interval ref
     const timerRef = useRef(null);
@@ -126,7 +153,7 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                     origin: { y: 0.6 },
                     colors: ['#a855f7', '#ec4899', '#10b981', '#fbbf24', '#ffffff']
                 });
-            } catch (err) {}
+            } catch (err) { }
 
             setCurrentPlayer(null);
             setIsTimerRunning(false);
@@ -192,8 +219,8 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
     }, [isTimerRunning, currentPlayer]);
 
     // Resolve current user's team data
-    const myTeam = currentUser?.is_manager 
-        ? teams.find((t) => t.id === currentUser.team?.id) 
+    const myTeam = currentUser?.is_manager
+        ? (teams.find((t) => t.id === (currentUser.team_id || currentUser.team?.id)) || auction?.my_team || null)
         : null;
 
     // Calculate dynamic guard for myTeam on current player
@@ -315,7 +342,7 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
         <div className="min-h-screen bg-[#030717] text-slate-100 flex flex-col font-sans selection:bg-blue-600 selection:text-white relative">
             {/* Subtle background navy ambient glow */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(14,165,233,0.12),transparent)] pointer-events-none z-0" />
-            
+
             <Head title="Live Cricket Auction Arena - PlayerDraft" />
 
             {/* Top Navigation */}
@@ -324,13 +351,12 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
             {/* Floating Notification */}
             {notification && (
                 <div className="fixed top-20 right-6 z-50 animate-bounce">
-                    <div className={`px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium flex items-center space-x-2.5 backdrop-blur-md ${
-                        notification.type === 'success' 
-                            ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200' 
-                            : notification.type === 'error'
+                    <div className={`px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium flex items-center space-x-2.5 backdrop-blur-md ${notification.type === 'success'
+                        ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200'
+                        : notification.type === 'error'
                             ? 'bg-rose-950/90 border-rose-500/50 text-rose-200'
                             : 'bg-[#071330]/90 border-sky-500/40 text-sky-200'
-                    }`}>
+                        }`}>
                         <Sparkles className="w-4 h-4 text-current" />
                         <span>{notification.msg}</span>
                     </div>
@@ -363,8 +389,8 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                         )}
 
                         {/* Audience Screen Shortcut */}
-                        <Link 
-                            href="/audience" 
+                        <Link
+                            href="/audience"
                             target="_blank"
                             className="px-3 py-1 rounded-lg bg-[#071330] hover:bg-blue-900/80 border border-blue-800 text-sky-300 hover:text-white transition-all flex items-center space-x-1.5"
                         >
@@ -390,7 +416,7 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                                         : isDone
                                         ? 'bg-[#061026]/50 border-blue-950 text-sky-400/40'
                                         : 'bg-[#071433]/70 border-blue-900/40 text-sky-200/70 hover:border-sky-500/60'
-                                }`}
+                                    }`}
                             >
                                 <div className="flex items-center justify-center space-x-1.5">
                                     <span className="font-mono font-bold text-xs text-white">
@@ -421,10 +447,10 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                         {currentPlayer ? (
                             <div className="space-y-4">
                                 {/* Professional IPL Broadcast Player Card */}
-                                <BroadcastPlayerCard 
-                                    player={currentPlayer} 
-                                    timerSeconds={timerSeconds} 
-                                    variant="standard" 
+                                <BroadcastPlayerCard
+                                    player={currentPlayer}
+                                    timerSeconds={timerSeconds}
+                                    variant="standard"
                                 />
 
                                 {/* Live Stage Countdown Strip */}
@@ -439,22 +465,20 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
 
                                     {/* Progress countdown bar */}
                                     <div className="flex-1 w-full max-w-xs bg-blue-950/80 h-3 rounded-full overflow-hidden border border-blue-900/50">
-                                        <div 
-                                            className={`h-full transition-all duration-1000 ${
-                                                timerSeconds <= 5 
-                                                    ? 'bg-rose-500 shadow-[0_0_12px_#f43f5e]' 
-                                                    : timerSeconds <= 10 
-                                                    ? 'bg-amber-400 shadow-[0_0_12px_#fbbf24]' 
+                                        <div
+                                            className={`h-full transition-all duration-1000 ${timerSeconds <= 5
+                                                ? 'bg-rose-500 shadow-[0_0_12px_#f43f5e]'
+                                                : timerSeconds <= 10
+                                                    ? 'bg-amber-400 shadow-[0_0_12px_#fbbf24]'
                                                     : 'bg-gradient-to-r from-blue-500 via-sky-400 to-cyan-400 shadow-[0_0_12px_#38bdf8]'
-                                            }`}
+                                                }`}
                                             style={{ width: `${(timerSeconds / 20) * 100}%` }}
                                         />
                                     </div>
 
                                     <div className="flex items-center space-x-4 w-full sm:w-auto justify-between sm:justify-end">
-                                        <div className={`text-3xl font-black ${
-                                            timerSeconds <= 5 ? 'text-rose-500 animate-pulse' : timerSeconds <= 10 ? 'text-amber-400' : 'text-white'
-                                        }`}>
+                                        <div className={`text-3xl font-black ${timerSeconds <= 5 ? 'text-rose-500 animate-pulse' : timerSeconds <= 10 ? 'text-amber-400' : 'text-white'
+                                            }`}>
                                             {timerSeconds}s
                                         </div>
                                         <div className="text-right pl-4 border-l border-blue-900/60">
@@ -522,7 +546,7 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                             <div className="mt-4 space-y-2 max-h-52 overflow-y-auto pr-1 scrollbar-thin">
                                 {recentBids.length > 0 ? (
                                     recentBids.map((b, idx) => (
-                                        <div 
+                                        <div
                                             key={b.id}
                                             className={`flex items-center justify-between p-3 rounded-xl border text-xs font-mono transition-all ${
                                                 idx === 0 
@@ -542,18 +566,18 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                                                 )}
 
                                                 {b.team_logo ? (
-                                                    <img 
-                                                        src={b.team_logo} 
-                                                        alt={b.team_short_code} 
+                                                    <img
+                                                        src={b.team_logo}
+                                                        alt={b.team_short_code}
                                                         className="w-5 h-5 rounded object-contain bg-blue-950 flex-shrink-0"
                                                     />
                                                 ) : (
-                                                    <span 
+                                                    <span
                                                         className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                                                         style={{ backgroundColor: b.team_color }}
                                                     />
                                                 )}
-                                                
+
                                                 <span className="font-bold text-white">
                                                     {b.team_name}
                                                 </span>
@@ -593,13 +617,13 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                                 <div className="flex items-center justify-between pb-3 border-b border-blue-900/60 relative z-10">
                                     <div className="flex items-center space-x-3">
                                         {myTeam?.logo ? (
-                                            <img 
-                                                src={myTeam.logo} 
-                                                alt={myTeam.name} 
+                                            <img
+                                                src={myTeam.logo}
+                                                alt={myTeam.name}
                                                 className="w-10 h-10 rounded-xl object-contain bg-[#040e24] border border-sky-500/40 p-1 flex-shrink-0 shadow"
                                             />
                                         ) : (
-                                            <div 
+                                            <div
                                                 className="w-10 h-10 rounded-xl flex items-center justify-center font-mono font-black text-xs text-white shadow"
                                                 style={{ backgroundColor: myTeam?.color || '#0284c7' }}
                                             >
@@ -661,8 +685,8 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                                             const hasCat = myTeam?.drafted_category_codes?.includes(c.code);
                                             const isCurrentCat = currentCategory?.id === c.id;
                                             return (
-                                                <div 
-                                                    key={c.id} 
+                                                <div
+                                                    key={c.id}
                                                     title={`Category ${c.code}: ${hasCat ? 'Acquired ✅' : 'Open'}`}
                                                     className={`py-1.5 text-center rounded-lg text-[10px] font-mono font-black border transition-all ${
                                                         hasCat 
@@ -670,7 +694,7 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                                                             : isCurrentCat 
                                                             ? 'bg-blue-900 border-cyan-400 text-white shadow-[0_0_10px_#38bdf8] animate-pulse' 
                                                             : 'bg-[#030717] border-blue-950 text-slate-600'
-                                                    }`}
+                                                        }`}
                                                 >
                                                     {c.code}
                                                 </div>
@@ -707,11 +731,11 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                                             <div className="flex items-center space-x-2">
                                                 <Zap className="w-6 h-6 animate-pulse text-amber-300" />
                                                 <span>
-                                                    {isBidding 
-                                                        ? 'TRANSMITTING BID...' 
-                                                        : canBid 
-                                                        ? `RAISE PADDLE ➔ ${nextBidAmount} TK` 
-                                                        : 'PADDLE DISABLED'}
+                                                    {isBidding
+                                                        ? 'TRANSMITTING BID...'
+                                                        : canBid
+                                                            ? `RAISE PADDLE ➔ ${nextBidAmount} TK`
+                                                            : 'PADDLE DISABLED'}
                                                 </span>
                                             </div>
                                             {canBid && (
@@ -843,13 +867,13 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                                                         title={`Bid ${nextBidAmount} TK on behalf of ${t.name}`}
                                                     >
                                                         {t.logo ? (
-                                                            <img 
-                                                                src={t.logo} 
-                                                                alt={t.short_code} 
+                                                            <img
+                                                                src={t.logo}
+                                                                alt={t.short_code}
                                                                 className="w-5 h-5 rounded object-contain bg-blue-950 flex-shrink-0"
                                                             />
                                                         ) : (
-                                                            <span 
+                                                            <span
                                                                 className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                                                                 style={{ backgroundColor: t.color }}
                                                             />
@@ -871,7 +895,7 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                                         </div>
                                         <div className="max-h-60 overflow-y-auto space-y-2 pr-1 scrollbar-thin">
                                             {upcomingPlayers.map((p) => (
-                                                <div 
+                                                <div
                                                     key={p.id}
                                                     className="p-2.5 rounded-xl bg-[#08183a] border border-blue-900/50 flex items-center justify-between text-xs font-mono hover:border-blue-600 transition-colors"
                                                 >
@@ -965,7 +989,7 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                                 {teams.map((t) => {
                                     const isLeading = currentPlayer?.current_highest_bidder?.id === t.id;
                                     return (
-                                        <div 
+                                        <div
                                             key={t.id}
                                             className={`p-3 rounded-xl border transition-all ${
                                                 isLeading 
@@ -976,13 +1000,13 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center space-x-2.5">
                                                     {t.logo ? (
-                                                        <img 
-                                                            src={t.logo} 
-                                                            alt={t.name} 
+                                                        <img
+                                                            src={t.logo}
+                                                            alt={t.name}
                                                             className="w-7 h-7 rounded-lg object-contain bg-blue-950 border border-blue-800 p-0.5 flex-shrink-0"
                                                         />
                                                     ) : (
-                                                        <span 
+                                                        <span
                                                             className="w-2.5 h-8 rounded-full flex-shrink-0"
                                                             style={{ backgroundColor: t.color }}
                                                         />
@@ -1047,9 +1071,9 @@ export default function AuctionIndex({ auction, currentUser, categories, upcomin
                     <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
                         <div className="flex items-center space-x-2.5 min-w-0">
                             {currentPlayer.image_url ? (
-                                <img 
-                                    src={currentPlayer.image_url} 
-                                    alt={currentPlayer.name} 
+                                <img
+                                    src={currentPlayer.image_url}
+                                    alt={currentPlayer.name}
                                     className="w-10 h-10 rounded-lg object-cover bg-blue-950 border border-sky-500 flex-shrink-0"
                                 />
                             ) : (

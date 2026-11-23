@@ -21,17 +21,17 @@ import {
     ArrowLeft
 } from 'lucide-react';
 
-export default function AudienceScreen({ auction }) {
+export default function AudienceScreen({ auction = {}, categories: propCategories, teams: propTeams }) {
     // Synchronized auction state
-    const [state, setState] = useState(auction.state);
-    const [currentPlayer, setCurrentPlayer] = useState(auction.current_player);
-    const [currentCategory, setCurrentCategory] = useState(auction.current_category);
-    const [categories, setCategories] = useState(auction.categories || []);
-    const [teams, setTeams] = useState(auction.teams || []);
-    const [recentBids, setRecentBids] = useState(auction.recent_bids || []);
-    const [stats, setStats] = useState(auction.stats || {});
-    const [timerSeconds, setTimerSeconds] = useState(auction.state.timer_seconds || 20);
-    const [isTimerRunning, setIsTimerRunning] = useState(auction.state.is_timer_running || false);
+    const [state, setState] = useState(auction?.state ?? { status: 'IDLE', timer_seconds: 20, is_timer_running: false });
+    const [currentPlayer, setCurrentPlayer] = useState(auction?.current_player ?? null);
+    const [currentCategory, setCurrentCategory] = useState(auction?.current_category ?? null);
+    const [categories, setCategories] = useState(propCategories ?? auction?.categories ?? []);
+    const [teams, setTeams] = useState(propTeams ?? auction?.teams ?? auction?.teams_summary ?? []);
+    const [recentBids, setRecentBids] = useState(auction?.recent_bids ?? []);
+    const [stats, setStats] = useState(auction?.stats ?? {});
+    const [timerSeconds, setTimerSeconds] = useState(auction?.state?.timer_seconds ?? 20);
+    const [isTimerRunning, setIsTimerRunning] = useState(auction?.state?.is_timer_running ?? false);
 
     // UI enhancements
     const [isFullscreen, setIsFullscreen] = useState(false);

@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import Navbar from '@/Components/Navbar';
-import { 
-    Users, 
-    Search, 
-    Filter, 
-    ArrowLeft, 
-    Gavel, 
-    CheckCircle2, 
-    XCircle, 
-    Clock, 
-    Flame, 
+import {
+    Users,
+    Search,
+    Filter,
+    ArrowLeft,
+    Gavel,
+    CheckCircle2,
+    XCircle,
+    Clock,
+    Flame,
     ChevronRight,
     PlusCircle,
     Pencil,
@@ -28,7 +28,7 @@ export default function PlayersIndex({ players, categories, auth_user }) {
     const [selectedCategory, setSelectedCategory] = useState('ALL');
     const [selectedStatus, setSelectedStatus] = useState('ALL');
     const [selectedRole, setSelectedRole] = useState('ALL');
-    
+
     // Player Modal State (Add or Edit)
     const [modalOpen, setModalOpen] = useState(false);
     const [editingPlayer, setEditingPlayer] = useState(null);
@@ -342,7 +342,7 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                         : isSold
                                         ? 'bg-[#061129]/80 border-blue-900/40 opacity-90'
                                         : 'bg-[#061129] border-blue-900/50 hover:border-cyan-500/40 shadow-xl'
-                                }`}
+                                    }`}
                             >
                                 <div className="space-y-4">
                                     {/* Top Bar: Category Pill & Admin Action Icons */}
@@ -394,9 +394,9 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                     {/* Player Name & Role with Photo */}
                                     <div className="flex items-start space-x-3.5">
                                         {player.image_url ? (
-                                            <img 
-                                                src={player.image_url} 
-                                                alt={player.name} 
+                                            <img
+                                                src={player.image_url}
+                                                alt={player.name}
                                                 className="w-12 h-12 rounded-xl object-cover bg-[#040e24] border border-blue-800 shadow flex-shrink-0"
                                                 onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                             />
@@ -445,9 +445,9 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                     {isSold && player.sold_to_team && (
                                         <div className="p-2.5 rounded-xl bg-[#040e24] border border-blue-800 flex items-center justify-between text-xs font-mono">
                                             <div className="flex items-center space-x-2">
-                                                <span 
-                                                    className="w-2.5 h-2.5 rounded-full" 
-                                                    style={{ backgroundColor: player.sold_to_team.color }} 
+                                                <span
+                                                    className="w-2.5 h-2.5 rounded-full"
+                                                    style={{ backgroundColor: player.sold_to_team.color }}
                                                 />
                                                 <span className="font-bold text-white">
                                                     {player.sold_to_team.name}
@@ -498,8 +498,8 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                     )}
                                 </h3>
                                 <p className="text-xs font-mono text-sky-300/70 mt-0.5">
-                                    {editingPlayer 
-                                        ? 'Update player details, category tier, or career statistics.' 
+                                    {editingPlayer
+                                        ? 'Update player details, category tier, or career statistics.'
                                         : 'Create a new player and assign them directly to an auction category.'}
                                 </p>
                             </div>
@@ -593,9 +593,9 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                     {/* Photo Preview Box */}
                                     <div className="w-16 h-16 rounded-xl border border-blue-800 bg-[#040e24] flex items-center justify-center overflow-hidden flex-shrink-0 shadow-inner">
                                         {formData.image_preview ? (
-                                            <img 
-                                                src={formData.image_preview} 
-                                                alt="Player Preview" 
+                                            <img
+                                                src={formData.image_preview}
+                                                alt="Player Preview"
                                                 className="w-full h-full object-cover"
                                             />
                                         ) : (
@@ -611,26 +611,26 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                             <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-[#071330] hover:bg-blue-900 text-xs font-mono text-white flex items-center space-x-1.5 border border-blue-800 transition-colors">
                                                 <Upload className="w-3.5 h-3.5 text-cyan-400" />
                                                 <span>Upload Photo (JPG/PNG/WebP)</span>
-                                                <input 
-                                                    type="file" 
-                                                    accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif" 
-                                                    onChange={handleFileChange} 
-                                                    className="hidden" 
+                                                <input
+                                                    type="file"
+                                                    accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif"
+                                                    onChange={handleFileChange}
+                                                    className="hidden"
                                                 />
                                             </label>
                                         </div>
 
                                         <div className="flex items-center space-x-1.5">
                                             <LinkIcon className="w-3.5 h-3.5 text-sky-500 flex-shrink-0" />
-                                            <input 
+                                            <input
                                                 type="text"
                                                 placeholder="Or paste photo image URL (https://... or /storage/...)"
                                                 value={formData.image_url}
-                                                onChange={(e) => setFormData((prev) => ({ 
-                                                    ...prev, 
-                                                    image_url: e.target.value, 
+                                                onChange={(e) => setFormData((prev) => ({
+                                                    ...prev,
+                                                    image_url: e.target.value,
                                                     image_file: null,
-                                                    image_preview: e.target.value 
+                                                    image_preview: e.target.value
                                                 }))}
                                                 className="w-full bg-[#040e24] border border-blue-900/70 rounded-lg px-2.5 py-1 text-[11px] font-mono text-slate-200 placeholder-slate-500 focus:border-cyan-400 focus:ring-0"
                                             />
@@ -791,11 +791,11 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                     disabled={submitting}
                                     className="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-mono font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50 shadow-lg shadow-blue-950"
                                 >
-                                    {submitting 
-                                        ? 'Saving Changes...' 
-                                        : editingPlayer 
-                                        ? 'Update Player' 
-                                        : 'Save Player to Category'}
+                                    {submitting
+                                        ? 'Saving Changes...'
+                                        : editingPlayer
+                                            ? 'Update Player'
+                                            : 'Save Player to Category'}
                                 </button>
                             </div>
                         </form>
