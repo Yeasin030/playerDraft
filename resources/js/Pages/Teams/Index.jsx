@@ -181,22 +181,25 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
     };
 
     return (
-        <div className="min-h-screen bg-black text-zinc-100 flex flex-col font-sans selection:bg-zinc-800">
+        <div className="min-h-screen bg-[#030717] text-slate-100 flex flex-col font-sans selection:bg-blue-600 relative">
+            {/* Subtle background navy ambient glow */}
+            <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(14,165,233,0.12),transparent)] pointer-events-none z-0" />
+
             <Head title="Team Squads & Franchise Management - PlayerDraft" />
             <Navbar />
 
-            <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
+            <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8 relative z-10">
                 {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-zinc-800">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-blue-900/60">
                     <div>
-                        <div className="flex items-center space-x-2 text-xs font-mono text-zinc-500 uppercase tracking-widest mb-1">
-                            <Shield className="w-3.5 h-3.5 text-zinc-400" />
+                        <div className="flex items-center space-x-2 text-xs font-mono text-sky-400 uppercase tracking-widest mb-1 font-bold">
+                            <Shield className="w-3.5 h-3.5 text-cyan-400" />
                             <span>Franchise Rosters & Teams</span>
                         </div>
                         <h1 className="text-3xl font-extrabold font-mono text-white tracking-tight">
                             Team Squads & Franchise Management ({teams.length} Teams)
                         </h1>
-                        <p className="text-sm text-zinc-400 font-mono mt-1">
+                        <p className="text-sm text-sky-300/70 font-mono mt-1">
                             Every team must draft strictly 9 players (1 player from each Category A to I). Total budget: 5,000 TK.
                         </p>
                     </div>
@@ -205,7 +208,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                         {auth_user?.role === 'ADMIN' && (
                             <button
                                 onClick={handleOpenAdd}
-                                className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs uppercase tracking-wider flex items-center space-x-2 transition-all shadow-lg shadow-emerald-950"
+                                className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-mono font-bold text-xs uppercase tracking-wider flex items-center space-x-2 transition-all shadow-lg shadow-blue-950"
                             >
                                 <PlusCircle className="w-4 h-4" />
                                 <span>Add New Team</span>
@@ -214,9 +217,9 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
 
                         <Link
                             href="/"
-                            className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 hover:text-white flex items-center space-x-2 transition-colors"
+                            className="px-4 py-2 rounded-xl bg-[#071330] hover:bg-blue-900/80 border border-blue-900/60 text-xs font-mono text-slate-300 hover:text-white flex items-center space-x-2 transition-colors"
                         >
-                            <ArrowLeft className="w-4 h-4" />
+                            <ArrowLeft className="w-4 h-4 text-cyan-400" />
                             <span>Return to Live Stage</span>
                         </Link>
                     </div>
@@ -235,17 +238,17 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                         return (
                             <div 
                                 key={team.id}
-                                className="bg-zinc-950 rounded-xl border border-zinc-800 overflow-hidden shadow-2xl flex flex-col justify-between"
+                                className="bg-[#061129] rounded-2xl border border-blue-900/50 hover:border-cyan-500/40 overflow-hidden shadow-2xl flex flex-col justify-between transition-colors"
                             >
                                 <div>
                                     {/* Team Header Bar */}
-                                    <div className="p-5 border-b border-zinc-850 bg-zinc-900/40 flex items-center justify-between">
+                                    <div className="p-5 border-b border-blue-900/50 bg-[#08183a]/70 flex items-center justify-between">
                                         <div className="flex items-center space-x-3.5">
                                             {team.logo ? (
                                                 <img 
                                                     src={team.logo} 
                                                     alt={team.name} 
-                                                    className="w-12 h-12 rounded-xl object-contain bg-zinc-900 border border-zinc-700/60 p-1 shadow-md flex-shrink-0"
+                                                    className="w-12 h-12 rounded-xl object-contain bg-[#040e24] border border-blue-800/60 p-1 shadow-md flex-shrink-0"
                                                     onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                                 />
                                             ) : (
@@ -267,7 +270,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                                         title={`Team Color: ${team.color}`}
                                                     />
                                                 </div>
-                                                <div className="text-[11px] font-mono text-zinc-400">
+                                                <div className="text-[11px] font-mono text-sky-300/70">
                                                     Manager: {team.manager?.name || 'Unassigned'} • Code: {team.short_code}
                                                 </div>
                                             </div>
@@ -275,25 +278,25 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
 
                                         <div className="flex items-center space-x-3">
                                             <div className="text-right font-mono">
-                                                <span className="text-[10px] uppercase text-zinc-500 block">Remaining</span>
-                                                <span className="text-base font-bold text-emerald-400">
+                                                <span className="text-[10px] uppercase text-sky-400 block font-bold">Remaining</span>
+                                                <span className="text-base font-bold text-cyan-300">
                                                     {team.remaining_budget} TK
                                                 </span>
                                             </div>
 
                                             {/* Admin Team Controls (Edit / Delete) */}
                                             {auth_user?.role === 'ADMIN' && (
-                                                <div className="flex items-center space-x-1 pl-2 border-l border-zinc-800">
+                                                <div className="flex items-center space-x-1 pl-2 border-l border-blue-900/60">
                                                     <button
                                                         onClick={() => handleOpenEdit(team)}
-                                                        className="p-1.5 rounded hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors"
+                                                        className="p-1.5 rounded hover:bg-blue-900/60 text-slate-400 hover:text-white transition-colors"
                                                         title="Edit Team"
                                                     >
                                                         <Pencil className="w-3.5 h-3.5" />
                                                     </button>
                                                     <button
                                                         onClick={() => handleDeleteTeam(team)}
-                                                        className="p-1.5 rounded hover:bg-rose-950/60 text-zinc-500 hover:text-rose-400 transition-colors"
+                                                        className="p-1.5 rounded hover:bg-rose-950/60 text-slate-500 hover:text-rose-400 transition-colors"
                                                         title="Delete Team"
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" />
@@ -304,11 +307,11 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                     </div>
 
                                     {/* Budget & Squad Progress Bar */}
-                                    <div className="px-5 py-3 bg-zinc-900/20 border-b border-zinc-850/80 flex items-center justify-between text-xs font-mono">
-                                        <span className="text-zinc-400">
+                                    <div className="px-5 py-3 bg-[#071330]/40 border-b border-blue-900/40 flex items-center justify-between text-xs font-mono">
+                                        <span className="text-slate-300">
                                             Spent: <strong className="text-white">{team.spent_budget} TK</strong> / {team.total_budget} TK
                                         </span>
-                                        <span className="text-zinc-400">
+                                        <span className="text-slate-300">
                                             Squad: <strong className="text-white">{team.players?.length || 0}/9</strong>
                                         </span>
                                     </div>
@@ -320,17 +323,17 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                             return (
                                                 <div
                                                     key={cat.id}
-                                                    className={`p-2.5 rounded-lg border text-xs font-mono flex items-center justify-between transition-colors ${
+                                                    className={`p-2.5 rounded-xl border text-xs font-mono flex items-center justify-between transition-colors ${
                                                         player
-                                                            ? 'bg-zinc-900/80 border-emerald-500/30'
-                                                            : 'bg-zinc-950 border-zinc-850/80 text-zinc-600'
+                                                            ? 'bg-[#08183a]/70 border-emerald-500/30'
+                                                            : 'bg-[#040e24] border-blue-950 text-slate-600'
                                                     }`}
                                                 >
                                                     <div className="flex items-center space-x-2.5">
                                                         <span className={`w-6 h-6 rounded flex items-center justify-center text-[10px] font-bold font-mono ${
                                                             player 
                                                                 ? 'bg-emerald-950 border border-emerald-500/40 text-emerald-300' 
-                                                                : 'bg-zinc-900 border border-zinc-800 text-zinc-500'
+                                                                : 'bg-[#030717] border border-blue-950 text-slate-600'
                                                         }`}>
                                                             {cat.code}
                                                         </span>
@@ -339,27 +342,27 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                                             <div>
                                                                 <div className="font-bold text-white flex items-center space-x-1.5">
                                                                     <span>{player.name}</span>
-                                                                    <span className="text-[10px] text-zinc-400 font-normal">
+                                                                    <span className="text-[10px] text-sky-300/70 font-normal">
                                                                         ({player.role})
                                                                     </span>
                                                                 </div>
-                                                                <div className="text-[10px] text-zinc-500">
+                                                                <div className="text-[10px] text-slate-400">
                                                                     Jersey #{player.jersey_number || '00'}
                                                                 </div>
                                                             </div>
                                                         ) : (
-                                                            <span className="text-zinc-500 italic">
+                                                            <span className="text-slate-500 italic">
                                                                 Empty slot (Reserve: {cat.base_price} TK)
                                                             </span>
                                                         )}
                                                     </div>
 
                                                     {player ? (
-                                                        <span className="font-bold font-mono text-emerald-400">
+                                                        <span className="font-bold font-mono text-cyan-300">
                                                             {player.sold_price} TK
                                                         </span>
                                                     ) : (
-                                                        <span className="text-[10px] font-mono text-zinc-600 uppercase">
+                                                        <span className="text-[10px] font-mono text-slate-600 uppercase">
                                                             Awaiting
                                                         </span>
                                                     )}
@@ -377,8 +380,8 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
             {/* ADD OR EDIT TEAM MODAL */}
             {modalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-                    <div className="bg-zinc-950 border border-zinc-800 rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-                        <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
+                    <div className="bg-[#061129] border border-blue-900/80 rounded-2xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+                        <div className="flex items-center justify-between pb-4 border-b border-blue-900/60">
                             <div>
                                 <h3 className="text-xl font-bold font-mono text-white flex items-center space-x-2">
                                     {editingTeam ? (
@@ -388,18 +391,18 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                         </>
                                     ) : (
                                         <>
-                                            <PlusCircle className="w-5 h-5 text-emerald-400" />
+                                            <PlusCircle className="w-5 h-5 text-cyan-400" />
                                             <span>Add New Team Franchise</span>
                                         </>
                                     )}
                                 </h3>
-                                <p className="text-xs font-mono text-zinc-400 mt-0.5">
+                                <p className="text-xs font-mono text-sky-300/70 mt-0.5">
                                     {editingTeam ? 'Update team identity, budget, or manager account.' : 'Create a new team franchise and manager credentials.'}
                                 </p>
                             </div>
                             <button
                                 onClick={() => setModalOpen(false)}
-                                className="p-1 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-900 transition-colors"
+                                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-blue-950 transition-colors"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -409,7 +412,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                             {/* Team Name & Short Code */}
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div className="sm:col-span-2">
-                                    <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
+                                    <label className="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1.5 font-bold">
                                         Team Name *
                                     </label>
                                     <input
@@ -418,7 +421,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                         placeholder="e.g. Comilla Victorians"
                                         value={formData.name}
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white focus:border-white focus:ring-0"
+                                        className="w-full bg-[#040e24] border border-blue-900/70 rounded-xl p-2.5 text-xs font-mono text-white focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400"
                                     />
                                     {formErrors.name && (
                                         <span className="text-xs text-rose-400 mt-1 block">{formErrors.name}</span>
@@ -426,7 +429,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
+                                    <label className="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1.5 font-bold">
                                         Code *
                                     </label>
                                     <input
@@ -436,7 +439,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                         placeholder="e.g. CV"
                                         value={formData.short_code}
                                         onChange={(e) => setFormData({ ...formData, short_code: e.target.value.toUpperCase() })}
-                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white uppercase text-center focus:border-white focus:ring-0"
+                                        className="w-full bg-[#040e24] border border-blue-900/70 rounded-xl p-2.5 text-xs font-mono text-white uppercase text-center focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400"
                                     />
                                     {formErrors.short_code && (
                                         <span className="text-xs text-rose-400 mt-1 block">{formErrors.short_code}</span>
@@ -446,7 +449,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
 
                             {/* Color Selection */}
                             <div>
-                                <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
+                                <label className="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1.5 font-bold">
                                     Team Accent Color *
                                 </label>
                                 <div className="flex items-center space-x-3">
@@ -454,13 +457,13 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                         type="color"
                                         value={formData.color}
                                         onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                                        className="w-10 h-10 rounded cursor-pointer border border-zinc-700 bg-zinc-900"
+                                        className="w-10 h-10 rounded-lg cursor-pointer border border-blue-800 bg-[#040e24]"
                                     />
                                     <input
                                         type="text"
                                         value={formData.color}
                                         onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                                        className="w-28 bg-zinc-900 border border-zinc-800 rounded-lg p-2 text-xs font-mono text-white font-bold"
+                                        className="w-28 bg-[#040e24] border border-blue-900/70 rounded-xl p-2 text-xs font-mono text-white font-bold"
                                     />
                                     {/* Swatches */}
                                     <div className="flex items-center space-x-1.5 flex-wrap">
@@ -469,7 +472,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                                 key={c}
                                                 type="button"
                                                 onClick={() => setFormData({ ...formData, color: c })}
-                                                className="w-5 h-5 rounded-full border border-zinc-700 transition-transform hover:scale-125"
+                                                className="w-5 h-5 rounded-full border border-blue-800 transition-transform hover:scale-125"
                                                 style={{ backgroundColor: c }}
                                             />
                                         ))}
@@ -478,10 +481,10 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                             </div>
 
                             {/* Team Logo / Crest Emblem */}
-                            <div className="p-3.5 bg-zinc-900/60 rounded-xl border border-zinc-800 space-y-3">
+                            <div className="p-3.5 bg-[#08183a]/60 rounded-xl border border-blue-900/60 space-y-3">
                                 <div className="flex items-center justify-between">
-                                    <label className="text-xs font-mono uppercase tracking-wider text-zinc-300 font-bold flex items-center space-x-1.5">
-                                        <ImageIcon className="w-3.5 h-3.5 text-zinc-400" />
+                                    <label className="text-xs font-mono uppercase tracking-wider text-slate-300 font-bold flex items-center space-x-1.5">
+                                        <ImageIcon className="w-3.5 h-3.5 text-cyan-400" />
                                         <span>Team Logo / Crest Emblem</span>
                                     </label>
                                     {formData.logo_preview && (
@@ -497,7 +500,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
 
                                 <div className="flex items-center space-x-4">
                                     {/* Logo Preview Box */}
-                                    <div className="w-16 h-16 rounded-xl border border-zinc-700 bg-zinc-950 flex items-center justify-center overflow-hidden flex-shrink-0 p-1 shadow-inner">
+                                    <div className="w-16 h-16 rounded-xl border border-blue-800 bg-[#040e24] flex items-center justify-center overflow-hidden flex-shrink-0 p-1 shadow-inner">
                                         {formData.logo_preview ? (
                                             <img 
                                                 src={formData.logo_preview} 
@@ -517,8 +520,8 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                     {/* Upload Button & URL Input */}
                                     <div className="flex-1 space-y-2">
                                         <div className="flex items-center space-x-2">
-                                            <label className="cursor-pointer px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-white flex items-center space-x-1.5 border border-zinc-750 transition-colors">
-                                                <Upload className="w-3.5 h-3.5 text-zinc-300" />
+                                            <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-[#071330] hover:bg-blue-900 text-xs font-mono text-white flex items-center space-x-1.5 border border-blue-800 transition-colors">
+                                                <Upload className="w-3.5 h-3.5 text-cyan-400" />
                                                 <span>Upload Image (PNG/JPG/SVG)</span>
                                                 <input 
                                                     type="file" 
@@ -530,7 +533,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                         </div>
 
                                         <div className="flex items-center space-x-1.5">
-                                            <LinkIcon className="w-3.5 h-3.5 text-zinc-500 flex-shrink-0" />
+                                            <LinkIcon className="w-3.5 h-3.5 text-sky-500 flex-shrink-0" />
                                             <input 
                                                 type="text"
                                                 placeholder="Or paste image URL (e.g. /storage/... or https://...)"
@@ -541,15 +544,15 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                                     logo_file: null,
                                                     logo_preview: e.target.value 
                                                 })}
-                                                className="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1 text-[11px] font-mono text-zinc-300 placeholder-zinc-600 focus:border-zinc-500 focus:ring-0"
+                                                className="w-full bg-[#040e24] border border-blue-900/70 rounded-lg px-2.5 py-1 text-[11px] font-mono text-slate-200 placeholder-slate-500 focus:border-cyan-400 focus:ring-0"
                                             />
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Quick Presets */}
-                                <div className="pt-2 border-t border-zinc-850/60">
-                                    <span className="text-[10px] font-mono uppercase text-zinc-500 block mb-1.5">
+                                <div className="pt-2 border-t border-blue-900/60">
+                                    <span className="text-[10px] font-mono uppercase text-sky-400 block mb-1.5 font-bold">
                                         Quick Preset Emblems:
                                     </span>
                                     <div className="flex items-center space-x-2">
@@ -563,7 +566,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                                     logo_file: null,
                                                     logo_preview: p.url,
                                                 }))}
-                                                className="w-8 h-8 rounded-lg border border-zinc-750 bg-zinc-950 hover:border-white p-1 transition-transform hover:scale-110"
+                                                className="w-8 h-8 rounded-lg border border-blue-800 bg-[#040e24] hover:border-cyan-400 p-1 transition-transform hover:scale-110"
                                                 title={`Use ${p.label} Badge`}
                                             >
                                                 <img src={p.url} alt={p.label} className="w-full h-full object-contain" />
@@ -575,7 +578,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
 
                             {/* Total Budget */}
                             <div>
-                                <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1.5">
+                                <label className="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1.5 font-bold">
                                     Total Budget (TK) *
                                 </label>
                                 <input
@@ -585,7 +588,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                     max="50000"
                                     value={formData.total_budget}
                                     onChange={(e) => setFormData({ ...formData, total_budget: e.target.value })}
-                                    className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white focus:border-white focus:ring-0"
+                                    className="w-full bg-[#040e24] border border-blue-900/70 rounded-xl p-2.5 text-xs font-mono text-white focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400"
                                 />
                                 {formErrors.total_budget && (
                                     <span className="text-xs text-rose-400 mt-1 block">{formErrors.total_budget}</span>
@@ -593,14 +596,14 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                             </div>
 
                             {/* Manager Account Details */}
-                            <div className="pt-3 border-t border-zinc-850 space-y-3">
-                                <div className="text-xs font-mono uppercase tracking-wider text-zinc-400 font-bold">
+                            <div className="pt-3 border-t border-blue-900/60 space-y-3">
+                                <div className="text-xs font-mono uppercase tracking-wider text-sky-400 font-bold">
                                     Team Manager Credentials
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
-                                        <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1">
+                                        <label className="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1 font-bold">
                                             Manager Name *
                                         </label>
                                         <input
@@ -609,7 +612,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                             placeholder="e.g. John Doe"
                                             value={formData.manager_name}
                                             onChange={(e) => setFormData({ ...formData, manager_name: e.target.value })}
-                                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white"
+                                            className="w-full bg-[#040e24] border border-blue-900/70 rounded-xl p-2.5 text-xs font-mono text-white"
                                         />
                                         {formErrors.manager_name && (
                                             <span className="text-xs text-rose-400 mt-1 block">{formErrors.manager_name}</span>
@@ -617,7 +620,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1">
+                                        <label className="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1 font-bold">
                                             Manager Email *
                                         </label>
                                         <input
@@ -626,7 +629,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                             placeholder="manager@auction.local"
                                             value={formData.manager_email}
                                             onChange={(e) => setFormData({ ...formData, manager_email: e.target.value })}
-                                            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white"
+                                            className="w-full bg-[#040e24] border border-blue-900/70 rounded-xl p-2.5 text-xs font-mono text-white"
                                         />
                                         {formErrors.manager_email && (
                                             <span className="text-xs text-rose-400 mt-1 block">{formErrors.manager_email}</span>
@@ -635,7 +638,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                 </div>
 
                                 <div>
-                                    <label className="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-1">
+                                    <label className="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1 font-bold">
                                         Password {editingTeam ? '(Leave blank to keep current)' : '*'}
                                     </label>
                                     <input
@@ -643,7 +646,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                         placeholder={editingTeam ? '••••••••' : 'Default: password'}
                                         value={formData.manager_password}
                                         onChange={(e) => setFormData({ ...formData, manager_password: e.target.value })}
-                                        className="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-xs font-mono text-white"
+                                        className="w-full bg-[#040e24] border border-blue-900/70 rounded-xl p-2.5 text-xs font-mono text-white"
                                     />
                                     {formErrors.manager_password && (
                                         <span className="text-xs text-rose-400 mt-1 block">{formErrors.manager_password}</span>
@@ -652,18 +655,18 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                             </div>
 
                             {/* Form Actions */}
-                            <div className="flex justify-end space-x-3 pt-4 border-t border-zinc-850">
+                            <div className="flex justify-end space-x-3 pt-4 border-t border-blue-900/60">
                                 <button
                                     type="button"
                                     onClick={() => setModalOpen(false)}
-                                    className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-mono text-xs"
+                                    className="px-4 py-2 rounded-xl bg-[#071330] hover:bg-blue-900 text-slate-300 font-mono text-xs"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={submitting}
-                                    className="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50"
+                                    className="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-mono font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50 shadow-lg shadow-blue-950"
                                 >
                                     {submitting 
                                         ? 'Saving Franchise...' 
