@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Head, router, usePage } from '@inertiajs/react';
 import Navbar from '@/Components/Navbar';
+import BroadcastPlayerCard from '@/Components/BroadcastPlayerCard';
 import { sound } from '@/Components/SoundEffects';
 import confetti from 'canvas-confetti';
 import { 
@@ -341,182 +342,43 @@ export default function AuctionIndex({ auction }) {
                     {/* Left Column: Active Player Spotlight & Live Bid Arena (8 cols) */}
                     <div className="lg:col-span-8 space-y-6">
                         {currentPlayer ? (
-                            <div className="bg-zinc-950 rounded-xl border border-zinc-800 overflow-hidden shadow-2xl relative">
-                                {/* Category Banner */}
-                                <div className="bg-zinc-900/90 border-b border-zinc-800 px-6 py-3 flex items-center justify-between">
-                                    <div className="flex items-center space-x-3">
-                                        <span className="px-2.5 py-1 rounded bg-white text-black font-mono font-black text-xs uppercase tracking-wider">
-                                            CATEGORY {currentPlayer.category_code}
-                                        </span>
-                                        <span className="text-xs font-mono text-zinc-400">
-                                            BASE: <strong className="text-white">{currentPlayer.base_price} TK</strong>
-                                        </span>
-                                        <span className="text-zinc-600">•</span>
-                                        <span className="text-xs font-mono text-zinc-400">
-                                            OPENING: <strong className="text-emerald-400">{currentPlayer.opening_bid} TK</strong>
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center space-x-2">
-                                        <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                                        <span className="text-[11px] font-mono uppercase tracking-widest text-emerald-400 font-bold">
-                                            STAGE ACTIVE
-                                        </span>
-                                    </div>
-                                </div>
+                            <div className="space-y-4">
+                                {/* IPL Broadcast Style Professional Player Card */}
+                                <BroadcastPlayerCard 
+                                    player={currentPlayer} 
+                                    timerSeconds={timerSeconds} 
+                                    variant="standard" 
+                                />
 
-                                {/* Player Spotlight Details */}
-                                <div className="p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
-                                    {/* Player Info Card */}
-                                    <div className="md:col-span-7 space-y-4">
-                                        <div className="flex items-start space-x-4">
-                                            {currentPlayer.image_url ? (
-                                                <img 
-                                                    src={currentPlayer.image_url} 
-                                                    alt={currentPlayer.name} 
-                                                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover bg-zinc-900 border-2 border-zinc-700 shadow-xl flex-shrink-0"
-                                                />
-                                            ) : (
-                                                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-zinc-900 border-2 border-zinc-800 flex items-center justify-center font-mono font-black text-2xl text-zinc-500 shadow-inner flex-shrink-0">
-                                                    {currentPlayer.name.substring(0, 2).toUpperCase()}
-                                                </div>
-                                            )}
-                                            <div className="flex-1 min-w-0">
-                                                <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest">
-                                                    Player #{currentPlayer.jersey_number || '00'} • {currentPlayer.nationality}
-                                                </div>
-                                                <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-1 font-mono truncate">
-                                                    {currentPlayer.name}
-                                                </h1>
-                                                <div className="flex items-center space-x-2 mt-2">
-                                                    <span className="px-2.5 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-200">
-                                                        {currentPlayer.role}
-                                                    </span>
-                                                    <span className="text-xs text-zinc-400 font-mono">
-                                                        {currentPlayer.batting_style}
-                                                    </span>
-                                                    {currentPlayer.bowling_style && (
-                                                        <>
-                                                            <span className="text-zinc-600">•</span>
-                                                            <span className="text-xs text-zinc-400 font-mono">
-                                                                {currentPlayer.bowling_style}
-                                                            </span>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Player Career Stats Grid */}
-                                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-2 border-t border-zinc-850">
-                                            <div className="bg-zinc-900/60 p-2 rounded border border-zinc-800/80 text-center">
-                                                <div className="text-[10px] uppercase font-mono text-zinc-500">Matches</div>
-                                                <div className="font-mono font-bold text-sm text-white mt-0.5">{currentPlayer.matches_played}</div>
-                                            </div>
-                                            <div className="bg-zinc-900/60 p-2 rounded border border-zinc-800/80 text-center">
-                                                <div className="text-[10px] uppercase font-mono text-zinc-500">Runs</div>
-                                                <div className="font-mono font-bold text-sm text-white mt-0.5">{currentPlayer.runs}</div>
-                                            </div>
-                                            <div className="bg-zinc-900/60 p-2 rounded border border-zinc-800/80 text-center">
-                                                <div className="text-[10px] uppercase font-mono text-zinc-500">Bat Avg</div>
-                                                <div className="font-mono font-bold text-sm text-white mt-0.5">{currentPlayer.batting_average}</div>
-                                            </div>
-                                            <div className="bg-zinc-900/60 p-2 rounded border border-zinc-800/80 text-center">
-                                                <div className="text-[10px] uppercase font-mono text-zinc-500">Strike Rt</div>
-                                                <div className="font-mono font-bold text-sm text-emerald-400 mt-0.5">{currentPlayer.strike_rate}</div>
-                                            </div>
-                                            <div className="bg-zinc-900/60 p-2 rounded border border-zinc-800/80 text-center">
-                                                <div className="text-[10px] uppercase font-mono text-zinc-500">Wickets</div>
-                                                <div className="font-mono font-bold text-sm text-white mt-0.5">{currentPlayer.wickets}</div>
-                                            </div>
-                                            <div className="bg-zinc-900/60 p-2 rounded border border-zinc-800/80 text-center">
-                                                <div className="text-[10px] uppercase font-mono text-zinc-500">Econ</div>
-                                                <div className="font-mono font-bold text-sm text-white mt-0.5">{currentPlayer.economy_rate}</div>
-                                            </div>
+                                {/* Live Stage Status Strip (Countdown Bar & Next Bid info) */}
+                                <div className="bg-zinc-950 rounded-xl border border-zinc-800 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono shadow-xl">
+                                    <div className="flex items-center space-x-3 w-full sm:w-auto">
+                                        <Clock className="w-5 h-5 text-cyan-400 flex-shrink-0" />
+                                        <div className="flex-1">
+                                            <div className="text-[10px] uppercase tracking-widest text-zinc-500">STAGE TIMER (20s)</div>
+                                            <div className="text-xs text-zinc-400">Resets on every valid bid</div>
                                         </div>
                                     </div>
-
-                                    {/* Timer Dial & Countdown */}
-                                    <div className="md:col-span-5 flex flex-col items-center justify-center p-4 bg-zinc-900/40 rounded-xl border border-zinc-800/80">
-                                        <div className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-2 flex items-center space-x-1.5">
-                                            <Clock className="w-3.5 h-3.5" />
-                                            <span>AUCTION CLOCK</span>
-                                        </div>
-                                        <div className={`text-6xl sm:text-7xl font-mono font-black tracking-tighter ${
-                                            timerSeconds <= 5 
-                                                ? 'text-rose-500 animate-pulse scale-105' 
-                                                : timerSeconds <= 10 
-                                                ? 'text-amber-400' 
-                                                : 'text-white'
-                                        } transition-all`}>
-                                            {timerSeconds}<span className="text-2xl text-zinc-600 font-normal">s</span>
-                                        </div>
-                                        <div className="w-full bg-zinc-800 h-2 rounded-full overflow-hidden mt-4">
-                                            <div 
-                                                className={`h-full transition-all duration-1000 ${
-                                                    timerSeconds <= 5 ? 'bg-rose-500' : timerSeconds <= 10 ? 'bg-amber-400' : 'bg-emerald-500'
-                                                }`}
-                                                style={{ width: `${(timerSeconds / 20) * 100}%` }}
-                                            />
-                                        </div>
-                                        <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest mt-2">
-                                            Auto-resets on every valid bid
-                                        </div>
+                                    <div className="flex-1 w-full max-w-xs bg-zinc-900 h-2 rounded-full overflow-hidden">
+                                        <div 
+                                            className={`h-full transition-all duration-1000 ${
+                                                timerSeconds <= 5 ? 'bg-rose-500' : timerSeconds <= 10 ? 'bg-amber-400' : 'bg-cyan-400'
+                                            }`}
+                                            style={{ width: `${(timerSeconds / 20) * 100}%` }}
+                                        />
                                     </div>
-                                </div>
-
-                                {/* Live High-Contrast Bid Board */}
-                                <div className="bg-zinc-900 p-6 border-t border-zinc-800 flex flex-col md:flex-row items-center justify-between gap-6">
-                                    <div className="w-full md:w-auto">
-                                        <div className="text-xs font-mono uppercase tracking-widest text-zinc-400">
-                                            {currentPlayer.current_bid ? 'CURRENT HIGHEST BID' : 'OPENING BID WAITING'}
+                                    <div className="flex items-center space-x-4 w-full sm:w-auto justify-between sm:justify-end">
+                                        <div className={`text-2xl font-black ${
+                                            timerSeconds <= 5 ? 'text-rose-500 animate-pulse' : timerSeconds <= 10 ? 'text-amber-400' : 'text-white'
+                                        }`}>
+                                            {timerSeconds}s
                                         </div>
-                                        <div className="text-5xl sm:text-6xl font-black font-mono tracking-tight text-white mt-1">
-                                            {currentPlayer.current_bid ? `${currentPlayer.current_bid} TK` : `${currentPlayer.opening_bid} TK`}
+                                        <div className="text-right pl-4 border-l border-zinc-800">
+                                            <span className="text-[10px] uppercase text-zinc-500 block">NEXT MIN BID</span>
+                                            <span className="text-base font-bold text-emerald-400">
+                                                {currentPlayer.next_bid_amount} TK
+                                            </span>
                                         </div>
-                                    </div>
-
-                                    {/* Leading Team Card */}
-                                    <div className="w-full md:w-auto flex-1 max-w-md bg-black/70 p-4 rounded-lg border border-zinc-800">
-                                        {currentPlayer.current_highest_bidder ? (
-                                            <div className="flex items-center justify-between">
-                                                <div className="flex items-center space-x-3.5">
-                                                    {currentPlayer.current_highest_bidder.logo ? (
-                                                        <img 
-                                                            src={currentPlayer.current_highest_bidder.logo} 
-                                                            alt={currentPlayer.current_highest_bidder.name} 
-                                                            className="w-12 h-12 rounded-xl object-contain bg-zinc-900 border border-zinc-700 p-1 flex-shrink-0 shadow-md"
-                                                        />
-                                                    ) : (
-                                                        <span 
-                                                            className="w-4 h-12 rounded-full flex-shrink-0"
-                                                            style={{ backgroundColor: currentPlayer.current_highest_bidder.color }}
-                                                        />
-                                                    )}
-                                                    <div>
-                                                        <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-400 font-bold flex items-center space-x-1">
-                                                            <Flame className="w-3 h-3 text-emerald-400" />
-                                                            <span>LEADING BIDDER</span>
-                                                        </div>
-                                                        <div className="font-extrabold text-lg text-white font-mono">
-                                                            {currentPlayer.current_highest_bidder.name}
-                                                        </div>
-                                                        <div className="text-xs font-mono text-zinc-400">
-                                                            Code: {currentPlayer.current_highest_bidder.short_code}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div className="text-right font-mono">
-                                                    <span className="text-xs text-zinc-500 block">NEXT MIN BID</span>
-                                                    <span className="text-lg font-bold text-white">
-                                                        {currentPlayer.next_bid_amount} TK
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <div className="text-center py-2 text-zinc-400 font-mono text-sm">
-                                                No bids placed yet. Bidding opens at <strong className="text-white">{currentPlayer.opening_bid} TK</strong> (+50 TK increment).
-                                            </div>
-                                        )}
                                     </div>
                                 </div>
                             </div>
