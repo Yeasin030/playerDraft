@@ -40,22 +40,22 @@ export default function Navbar({ wsConnected = true }) {
     const currentPath = window.location.pathname;
 
     return (
-        <header className="sticky top-0 z-50 bg-[#0a0418]/90 backdrop-blur-md border-b border-purple-500/20 text-white shadow-[0_4px_20px_rgba(10,4,24,0.6)]">
+        <header className="sticky top-0 z-50 bg-black/95 backdrop-blur-md border-b border-zinc-800 text-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16">
                     {/* Brand / Logo */}
                     <div className="flex items-center space-x-6">
                         <Link href="/" className="flex items-center space-x-3 group">
-                            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 via-fuchsia-600 to-indigo-700 border border-purple-400/40 flex items-center justify-center font-mono font-black text-white text-base tracking-tighter shadow-[0_0_20px_rgba(168,85,247,0.4)] group-hover:scale-105 transition-all">
+                            <div className="w-8 h-8 rounded bg-zinc-900 border border-zinc-700 flex items-center justify-center font-mono font-black text-white text-base tracking-tighter group-hover:border-zinc-500 transition-colors">
                                 PD
                             </div>
                             <div>
-                                <span className="font-extrabold tracking-tight text-lg text-white font-mono flex items-center">
-                                    PLAYER<span className="text-purple-400 ml-0.5">DRAFT</span>
+                                <span className="font-extrabold tracking-tight text-lg text-white font-mono">
+                                    PLAYER<span className="text-zinc-500">DRAFT</span>
                                 </span>
-                                <div className="flex items-center space-x-1.5 -mt-0.5">
-                                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-fuchsia-400 animate-pulse shadow-[0_0_8px_#e879f9]"></span>
-                                    <span className="text-[10px] uppercase font-mono tracking-widest text-purple-300/80 font-bold">
+                                <div className="flex items-center space-x-1.5 -mt-1">
+                                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span className="text-[10px] uppercase font-mono tracking-widest text-zinc-400">
                                         LIVE BROADCAST
                                     </span>
                                 </div>
@@ -63,78 +63,86 @@ export default function Navbar({ wsConnected = true }) {
                         </Link>
 
                         {/* Navigation Tabs */}
-                        <nav className="hidden md:flex items-center space-x-1 pl-4 border-l border-purple-900/60">
+                        <nav className="hidden md:flex items-center space-x-1 pl-4 border-l border-zinc-800">
                             <Link
                                 href="/"
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide uppercase transition-all flex items-center space-x-1.5 ${
+                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${
                                     currentPath === '/' 
-                                        ? 'bg-purple-900/60 text-purple-100 border border-purple-500/40 shadow-[0_0_15px_rgba(168,85,247,0.25)]' 
-                                        : 'text-purple-200/70 hover:text-white hover:bg-purple-950/40'
+                                        ? 'bg-zinc-800 text-white border border-zinc-700' 
+                                        : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
                                 }`}
                             >
-                                <Radio className="w-3.5 h-3.5 text-fuchsia-400" />
-                                <span>Auction Floor</span>
+                                <span className="flex items-center space-x-1.5">
+                                    <Radio className="w-3.5 h-3.5 text-emerald-400" />
+                                    <span>Auction Floor</span>
+                                </span>
                             </Link>
                             <Link
                                 href="/teams"
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide uppercase transition-all flex items-center space-x-1.5 ${
+                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${
                                     currentPath.startsWith('/teams')
-                                        ? 'bg-purple-900/60 text-purple-100 border border-purple-500/40 shadow-[0_0_15px_rgba(168,85,247,0.25)]' 
-                                        : 'text-purple-200/70 hover:text-white hover:bg-purple-950/40'
+                                        ? 'bg-zinc-800 text-white border border-zinc-700' 
+                                        : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
                                 }`}
                             >
-                                <Shield className="w-3.5 h-3.5 text-purple-400" />
-                                <span>Team Squads</span>
+                                <span className="flex items-center space-x-1.5">
+                                    <Shield className="w-3.5 h-3.5" />
+                                    <span>Team Squads</span>
+                                </span>
                             </Link>
                             <Link
                                 href="/players"
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide uppercase transition-all flex items-center space-x-1.5 ${
+                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${
                                     currentPath.startsWith('/players')
-                                        ? 'bg-purple-900/60 text-purple-100 border border-purple-500/40 shadow-[0_0_15px_rgba(168,85,247,0.25)]' 
-                                        : 'text-purple-200/70 hover:text-white hover:bg-purple-950/40'
+                                        ? 'bg-zinc-800 text-white border border-zinc-700' 
+                                        : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
                                 }`}
                             >
-                                <Users className="w-3.5 h-3.5 text-purple-300" />
-                                <span>Player Catalog</span>
+                                <span className="flex items-center space-x-1.5">
+                                    <Users className="w-3.5 h-3.5" />
+                                    <span>Player Catalog</span>
+                                </span>
                             </Link>
                             <Link
                                 href="/audience"
-                                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold tracking-wide uppercase transition-all flex items-center space-x-1.5 ${
+                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${
                                     currentPath.startsWith('/audience') || currentPath.startsWith('/broadcast')
-                                        ? 'bg-purple-900/60 text-purple-100 border border-purple-500/40 shadow-[0_0_15px_rgba(168,85,247,0.25)]' 
-                                        : 'text-purple-200/70 hover:text-white hover:bg-purple-950/40'
+                                        ? 'bg-zinc-800 text-white border border-zinc-700' 
+                                        : 'text-zinc-400 hover:text-white hover:bg-zinc-900'
                                 }`}
                             >
-                                <Tv className="w-3.5 h-3.5 text-amber-400" />
-                                <span>Audience Screen</span>
+                                <span className="flex items-center space-x-1.5">
+                                    <Tv className="w-3.5 h-3.5 text-amber-400" />
+                                    <span>Audience Screen</span>
+                                </span>
                             </Link>
                         </nav>
                     </div>
 
-                    {/* Right Controls: Audio, Identity Switcher, User Menu */}
+                    {/* Right Controls: WS Status, Audio, Identity Switcher, User Menu */}
                     <div className="flex items-center space-x-3">
                         {/* Audio Mute Toggle */}
                         <button
                             onClick={toggleSound}
                             title={soundOn ? 'Mute Auction Sound Effects' : 'Unmute Auction Sound Effects'}
-                            className="p-2 rounded-lg bg-[#140a28] border border-purple-500/20 hover:border-purple-400/50 text-purple-300 hover:text-white transition-all shadow-sm"
+                            className="p-2 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-white transition-colors"
                         >
-                            {soundOn ? <Volume2 className="w-4 h-4 text-fuchsia-400" /> : <VolumeX className="w-4 h-4 text-purple-400/50" />}
+                            {soundOn ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-zinc-500" />}
                         </button>
 
                         {/* Quick Role / Team Switcher Dropdown */}
                         <div className="relative">
                             <button
                                 onClick={() => setSwitchOpen(!switchOpen)}
-                                className="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-[#140a28] border border-purple-500/20 hover:border-purple-400/50 text-xs font-mono text-purple-100 hover:bg-[#1c0d38] transition-all shadow-sm"
+                                className="flex items-center space-x-2 px-3 py-1.5 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-xs font-mono text-zinc-200 transition-colors"
                             >
-                                <UserCheck className="w-3.5 h-3.5 text-purple-400" />
+                                <UserCheck className="w-3.5 h-3.5 text-zinc-400" />
                                 <span className="max-w-[130px] truncate">
                                     {currentUser ? (
                                         currentUser.is_admin ? 'Auctioneer (Admin)' : (currentUser.team?.name || currentUser.name)
                                     ) : 'Select Identity'}
                                 </span>
-                                <ChevronDown className="w-3 h-3 text-purple-400/60" />
+                                <ChevronDown className="w-3 h-3 text-zinc-500" />
                             </button>
 
                             {switchOpen && (
@@ -143,8 +151,8 @@ export default function Navbar({ wsConnected = true }) {
                                         className="fixed inset-0 z-40" 
                                         onClick={() => setSwitchOpen(false)} 
                                     />
-                                    <div className="absolute right-0 mt-2 w-72 rounded-xl bg-[#0f0722] border border-purple-500/30 shadow-[0_10px_35px_rgba(0,0,0,0.8)] py-2 z-50 text-xs overflow-hidden backdrop-blur-md">
-                                        <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-purple-400 border-b border-purple-900/60 mb-1 font-bold">
+                                    <div className="absolute right-0 mt-2 w-72 rounded-lg bg-zinc-950 border border-zinc-800 shadow-2xl py-2 z-50 text-xs">
+                                        <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-500 border-b border-zinc-800 mb-1">
                                             Instant Role Switcher (Test / Demo)
                                         </div>
                                         {available_users?.map((u) => {
@@ -153,26 +161,26 @@ export default function Navbar({ wsConnected = true }) {
                                                 <button
                                                     key={u.id}
                                                     onClick={() => handleSwitch(u.id)}
-                                                    className={`w-full px-3 py-2 text-left flex items-center justify-between hover:bg-purple-950/60 transition-colors ${
-                                                        isCurrent ? 'bg-purple-900/40 text-white font-medium' : 'text-purple-200'
+                                                    className={`w-full px-3 py-2 text-left flex items-center justify-between hover:bg-zinc-900 transition-colors ${
+                                                        isCurrent ? 'bg-zinc-900/80 text-white font-medium' : 'text-zinc-300'
                                                     }`}
                                                 >
                                                     <div className="flex items-center space-x-2.5">
                                                         <span 
-                                                            className="w-2.5 h-2.5 rounded-full flex-shrink-0 shadow-sm"
-                                                            style={{ backgroundColor: u.team_color || '#a855f7' }}
+                                                            className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                                                            style={{ backgroundColor: u.team_color || '#a1a1aa' }}
                                                         />
                                                         <div>
-                                                            <div className="font-semibold text-white">
+                                                            <div className="font-medium text-white">
                                                                 {u.team_name || u.name}
                                                             </div>
-                                                            <div className="text-[10px] text-purple-300/60 font-mono">
+                                                            <div className="text-[10px] text-zinc-500 font-mono">
                                                                 {u.role === 'ADMIN' ? 'Chief Auctioneer' : `Manager • ${u.team_short_code || 'Team'}`}
                                                             </div>
                                                         </div>
                                                     </div>
                                                     {isCurrent && (
-                                                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-950 text-fuchsia-300 border border-purple-500/40 font-bold">
+                                                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-800 text-emerald-400 border border-emerald-500/30">
                                                             ACTIVE
                                                         </span>
                                                     )}
@@ -189,14 +197,14 @@ export default function Navbar({ wsConnected = true }) {
                             <button
                                 onClick={handleLogout}
                                 title="Sign out"
-                                className="p-2 rounded-lg bg-[#140a28] border border-purple-500/20 hover:border-red-500/40 text-purple-300 hover:text-red-400 transition-all shadow-sm"
+                                className="p-2 rounded bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-400 hover:text-red-400 transition-colors"
                             >
                                 <LogOut className="w-4 h-4" />
                             </button>
                         ) : (
                             <Link
                                 href={route('login')}
-                                className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(168,85,247,0.3)]"
+                                className="px-3 py-1.5 rounded bg-zinc-100 hover:bg-white text-black text-xs font-semibold uppercase tracking-wider transition-colors"
                             >
                                 Sign In
                             </Link>
@@ -207,3 +215,4 @@ export default function Navbar({ wsConnected = true }) {
         </header>
     );
 }
+

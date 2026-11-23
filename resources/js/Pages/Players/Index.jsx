@@ -215,25 +215,22 @@ export default function PlayersIndex({ players, categories, auth_user }) {
     };
 
     return (
-        <div className="min-h-screen bg-[#070312] text-slate-100 flex flex-col font-sans selection:bg-purple-600 selection:text-white relative">
-            {/* Subtle background purple ambient glow */}
-            <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(147,51,234,0.12),transparent_65%)] pointer-events-none z-0" />
-
+        <div className="min-h-screen bg-black text-zinc-100 flex flex-col font-sans selection:bg-zinc-800">
             <Head title="Player Catalog & Management - PlayerDraft" />
             <Navbar />
 
-            <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 relative z-10">
+            <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
                 {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-purple-900/60">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-zinc-800">
                     <div>
-                        <div className="flex items-center space-x-2 text-xs font-mono text-purple-400 uppercase tracking-widest mb-1 font-bold">
-                            <Users className="w-3.5 h-3.5 text-purple-400" />
+                        <div className="flex items-center space-x-2 text-xs font-mono text-zinc-500 uppercase tracking-widest mb-1">
+                            <Users className="w-3.5 h-3.5 text-zinc-400" />
                             <span>Player Database & Roster</span>
                         </div>
                         <h1 className="text-3xl font-extrabold font-mono text-white tracking-tight">
                             Official Auction Players ({players.length} Total)
                         </h1>
-                        <p className="text-sm text-purple-300/70 font-mono mt-1">
+                        <p className="text-sm text-zinc-400 font-mono mt-1">
                             Organized by Category A to I. Admins can add, edit, delete, or stage players.
                         </p>
                     </div>
@@ -242,7 +239,7 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                         {auth_user?.role === 'ADMIN' && (
                             <button
                                 onClick={handleOpenAdd}
-                                className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-mono font-bold text-xs uppercase tracking-wider flex items-center space-x-2 transition-all shadow-lg shadow-purple-950"
+                                className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs uppercase tracking-wider flex items-center space-x-2 transition-all shadow-lg shadow-emerald-950"
                             >
                                 <PlusCircle className="w-4 h-4" />
                                 <span>Add New Player</span>
@@ -251,7 +248,7 @@ export default function PlayersIndex({ players, categories, auth_user }) {
 
                         <Link
                             href="/"
-                            className="px-4 py-2 rounded-xl bg-[#160733] hover:bg-purple-900/80 border border-purple-800 text-xs font-mono text-purple-200 hover:text-white flex items-center space-x-2 transition-all shadow-sm"
+                            className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 hover:text-white flex items-center space-x-2 transition-colors"
                         >
                             <ArrowLeft className="w-4 h-4" />
                             <span>Return to Live Stage</span>
@@ -260,16 +257,16 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                 </div>
 
                 {/* Filters Ribbon */}
-                <div className="bg-[#0f0622] p-4 rounded-2xl border border-purple-500/25 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl">
+                <div className="bg-zinc-950 p-4 rounded-xl border border-zinc-800 flex flex-col md:flex-row items-center justify-between gap-4">
                     {/* Search Input */}
                     <div className="relative w-full md:w-72">
-                        <Search className="w-4 h-4 text-purple-400 absolute left-3 top-3" />
+                        <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-3" />
                         <input
                             type="text"
                             placeholder="Search player name..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full bg-[#160733] border border-purple-800/80 focus:border-purple-400 focus:ring-1 focus:ring-purple-400 rounded-xl pl-9 pr-3 py-2 text-xs font-mono text-white placeholder-purple-500"
+                            className="w-full bg-zinc-900 border border-zinc-800 focus:border-white focus:ring-0 rounded-lg pl-9 pr-3 py-2 text-xs font-mono text-white placeholder-zinc-500"
                         />
                     </div>
 
@@ -277,15 +274,15 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                     <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
                         {/* Category Filter */}
                         <div className="flex items-center space-x-1.5">
-                            <span className="text-[10px] font-mono text-purple-400 uppercase font-bold">Cat:</span>
+                            <span className="text-[10px] font-mono text-zinc-500 uppercase">Cat:</span>
                             <select
                                 value={selectedCategory}
                                 onChange={(e) => setSelectedCategory(e.target.value)}
-                                className="bg-[#160733] border border-purple-800/80 rounded-xl text-xs font-mono text-white py-1.5 px-3 focus:border-purple-400 focus:ring-1 focus:ring-purple-400"
+                                className="bg-zinc-900 border border-zinc-800 rounded-lg text-xs font-mono text-white py-1.5 px-2.5 focus:border-white focus:ring-0"
                             >
                                 <option value="ALL">All Categories</option>
                                 {categories.map((c) => (
-                                    <option key={c.id} value={c.code} className="bg-[#0f0622]">
+                                    <option key={c.id} value={c.code}>
                                         Cat {c.code} ({c.base_price} TK)
                                     </option>
                                 ))}
@@ -294,11 +291,11 @@ export default function PlayersIndex({ players, categories, auth_user }) {
 
                         {/* Status Filter */}
                         <div className="flex items-center space-x-1.5">
-                            <span className="text-[10px] font-mono text-purple-400 uppercase font-bold">Status:</span>
+                            <span className="text-[10px] font-mono text-zinc-500 uppercase">Status:</span>
                             <select
                                 value={selectedStatus}
                                 onChange={(e) => setSelectedStatus(e.target.value)}
-                                className="bg-[#160733] border border-purple-800/80 rounded-xl text-xs font-mono text-white py-1.5 px-3 focus:border-purple-400 focus:ring-1 focus:ring-purple-400"
+                                className="bg-zinc-900 border border-zinc-800 rounded-lg text-xs font-mono text-white py-1.5 px-2.5 focus:border-white focus:ring-0"
                             >
                                 <option value="ALL">All Status</option>
                                 <option value="UPCOMING">Upcoming</option>
@@ -310,11 +307,11 @@ export default function PlayersIndex({ players, categories, auth_user }) {
 
                         {/* Role Filter */}
                         <div className="flex items-center space-x-1.5">
-                            <span className="text-[10px] font-mono text-purple-400 uppercase font-bold">Role:</span>
+                            <span className="text-[10px] font-mono text-zinc-500 uppercase">Role:</span>
                             <select
                                 value={selectedRole}
                                 onChange={(e) => setSelectedRole(e.target.value)}
-                                className="bg-[#160733] border border-purple-800/80 rounded-xl text-xs font-mono text-white py-1.5 px-3 focus:border-purple-400 focus:ring-1 focus:ring-purple-400"
+                                className="bg-zinc-900 border border-zinc-800 rounded-lg text-xs font-mono text-white py-1.5 px-2.5 focus:border-white focus:ring-0"
                             >
                                 <option value="ALL">All Roles</option>
                                 <option value="All-Rounder">All-Rounder</option>
@@ -336,32 +333,32 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                         return (
                             <div
                                 key={player.id}
-                                className={`rounded-2xl border p-5 flex flex-col justify-between transition-all ${
+                                className={`rounded-xl border p-5 flex flex-col justify-between transition-all ${
                                     isOnStage
-                                        ? 'bg-gradient-to-br from-[#1d0842] to-[#0f0622] border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.35)] ring-2 ring-purple-400/50'
+                                        ? 'bg-zinc-950 border-white shadow-[0_0_20px_rgba(255,255,255,0.15)] ring-1 ring-white/40'
                                         : isSold
-                                        ? 'bg-[#0d051c]/70 border-purple-950/60 opacity-90'
-                                        : 'bg-[#0f0622] border-purple-500/25 hover:border-purple-500/50 shadow-xl'
+                                        ? 'bg-zinc-950/70 border-zinc-850 opacity-90'
+                                        : 'bg-zinc-950 border-zinc-800 hover:border-zinc-700'
                                 }`}
                             >
                                 <div className="space-y-4">
                                     {/* Top Bar: Category Pill & Admin Action Icons */}
                                     <div className="flex items-center justify-between">
-                                        <span className="px-2.5 py-1 rounded-lg bg-purple-950/80 border border-purple-700/60 font-mono text-xs font-bold text-purple-200 uppercase tracking-wider">
+                                        <span className="px-2.5 py-1 rounded bg-zinc-900 border border-zinc-800 font-mono text-xs font-bold text-white uppercase tracking-wider">
                                             CAT {player.category?.code} • {player.category?.base_price} TK
                                         </span>
 
                                         <div className="flex items-center space-x-2">
-                                            <span className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider flex items-center space-x-1 ${
+                                            <span className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase tracking-wider flex items-center space-x-1 ${
                                                 isOnStage 
-                                                    ? 'bg-purple-900 border border-purple-400 text-fuchsia-300 animate-pulse'
+                                                    ? 'bg-emerald-950 border border-emerald-500/50 text-emerald-400 animate-pulse'
                                                     : isSold 
-                                                    ? 'bg-[#160733] border border-purple-800 text-purple-300' 
+                                                    ? 'bg-zinc-900 border border-zinc-750 text-zinc-300' 
                                                     : isUnsold 
                                                     ? 'bg-rose-950/60 border border-rose-800/40 text-rose-400' 
-                                                    : 'bg-[#160733] text-purple-400/60'
+                                                    : 'bg-zinc-900 text-zinc-500'
                                             }`}>
-                                                {isOnStage && <Flame className="w-3 h-3 text-fuchsia-300" />}
+                                                {isOnStage && <Flame className="w-3 h-3 text-emerald-400" />}
                                                 {isSold && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
                                                 {isUnsold && <XCircle className="w-3 h-3 text-rose-400" />}
                                                 <span>{player.status}</span>
@@ -369,10 +366,10 @@ export default function PlayersIndex({ players, categories, auth_user }) {
 
                                             {/* Admin Action Buttons (Edit & Delete) */}
                                             {auth_user?.role === 'ADMIN' && (
-                                                <div className="flex items-center space-x-1 pl-1 border-l border-purple-900/60">
+                                                <div className="flex items-center space-x-1 pl-1 border-l border-zinc-800">
                                                     <button
                                                         onClick={() => handleOpenEdit(player)}
-                                                        className="p-1.5 rounded-lg hover:bg-purple-900/60 text-purple-400 hover:text-white transition-colors"
+                                                        className="p-1.5 rounded hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors"
                                                         title="Edit Player Details"
                                                     >
                                                         <Pencil className="w-3.5 h-3.5" />
@@ -380,7 +377,7 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                                     {!isSold && !isOnStage && (
                                                         <button
                                                             onClick={() => handleDeletePlayer(player.id, player.name)}
-                                                            className="p-1.5 rounded-lg hover:bg-rose-950/60 text-purple-500 hover:text-rose-400 transition-colors"
+                                                            className="p-1.5 rounded hover:bg-rose-950/60 text-zinc-500 hover:text-rose-400 transition-colors"
                                                             title="Delete Player"
                                                         >
                                                             <Trash2 className="w-3.5 h-3.5" />
@@ -397,23 +394,23 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                             <img 
                                                 src={player.image_url} 
                                                 alt={player.name} 
-                                                className="w-12 h-12 rounded-xl object-cover bg-purple-950 border border-purple-700/60 shadow flex-shrink-0"
+                                                className="w-12 h-12 rounded-xl object-cover bg-zinc-900 border border-zinc-800 shadow flex-shrink-0"
                                                 onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                             />
                                         ) : (
-                                            <div className="w-12 h-12 rounded-xl bg-[#160733] border border-purple-800 flex items-center justify-center font-mono font-bold text-xs text-purple-400 shadow-inner flex-shrink-0">
+                                            <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center font-mono font-bold text-xs text-zinc-500 shadow-inner flex-shrink-0">
                                                 {player.name.substring(0, 2).toUpperCase()}
                                             </div>
                                         )}
                                         <div className="flex-1 min-w-0">
-                                            <div className="text-[10px] font-mono uppercase tracking-widest text-purple-400 font-bold">
+                                            <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
                                                 #{player.jersey_number || '00'} • {player.nationality}
                                             </div>
                                             <h3 className="font-extrabold font-mono text-lg text-white mt-0.5 truncate">
                                                 {player.name}
                                             </h3>
-                                            <div className="flex items-center space-x-2 text-xs font-mono text-purple-300/70 mt-1">
-                                                <span className="px-1.5 py-0.5 rounded bg-[#160733] border border-purple-800/80 text-purple-300 text-[10px]">
+                                            <div className="flex items-center space-x-2 text-xs font-mono text-zinc-400 mt-1">
+                                                <span className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 text-[10px]">
                                                     {player.role}
                                                 </span>
                                                 <span className="truncate">{player.batting_style}</span>
@@ -422,38 +419,38 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                     </div>
 
                                     {/* Cricket Stats Grid */}
-                                    <div className="grid grid-cols-4 gap-1.5 py-2.5 px-3 rounded-xl bg-[#160733]/60 border border-purple-900/40 text-center text-xs font-mono">
+                                    <div className="grid grid-cols-4 gap-1.5 py-2.5 px-3 rounded-lg bg-zinc-900/50 border border-zinc-850 text-center text-xs font-mono">
                                         <div>
-                                            <div className="text-[9px] uppercase text-purple-400 font-bold">Mat</div>
+                                            <div className="text-[9px] uppercase text-zinc-500">Mat</div>
                                             <div className="font-bold text-white">{player.matches_played}</div>
                                         </div>
                                         <div>
-                                            <div className="text-[9px] uppercase text-purple-400 font-bold">Runs</div>
+                                            <div className="text-[9px] uppercase text-zinc-500">Runs</div>
                                             <div className="font-bold text-white">{player.runs}</div>
                                         </div>
                                         <div>
-                                            <div className="text-[9px] uppercase text-purple-400 font-bold">SR</div>
-                                            <div className="font-bold text-fuchsia-300">{player.strike_rate}</div>
+                                            <div className="text-[9px] uppercase text-zinc-500">SR</div>
+                                            <div className="font-bold text-emerald-400">{player.strike_rate}</div>
                                         </div>
                                         <div>
-                                            <div className="text-[9px] uppercase text-purple-400 font-bold">Wkts</div>
+                                            <div className="text-[9px] uppercase text-zinc-500">Wkts</div>
                                             <div className="font-bold text-white">{player.wickets}</div>
                                         </div>
                                     </div>
 
                                     {/* Sold Info Bar */}
                                     {isSold && player.sold_to_team && (
-                                        <div className="p-2.5 rounded-xl bg-[#160733] border border-purple-800/60 flex items-center justify-between text-xs font-mono">
+                                        <div className="p-2.5 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-between text-xs font-mono">
                                             <div className="flex items-center space-x-2">
                                                 <span 
-                                                    className="w-2.5 h-2.5 rounded-full shadow-[0_0_6px_currentColor]" 
+                                                    className="w-2.5 h-2.5 rounded-full" 
                                                     style={{ backgroundColor: player.sold_to_team.color }} 
                                                 />
                                                 <span className="font-bold text-white">
                                                     {player.sold_to_team.name}
                                                 </span>
                                             </div>
-                                            <span className="font-extrabold text-fuchsia-300 text-sm">
+                                            <span className="font-extrabold text-emerald-400 text-sm">
                                                 {player.sold_price} TK
                                             </span>
                                         </div>
@@ -462,10 +459,10 @@ export default function PlayersIndex({ players, categories, auth_user }) {
 
                                 {/* Admin Action: Bring to Stage */}
                                 {auth_user?.role === 'ADMIN' && (player.status === 'UPCOMING' || player.status === 'UNSOLD') && (
-                                    <div className="pt-4 mt-4 border-t border-purple-900/60">
+                                    <div className="pt-4 mt-4 border-t border-zinc-850">
                                         <button
                                             onClick={() => handleBringToStage(player.id)}
-                                            className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center space-x-1.5 transition-all shadow-md shadow-purple-950"
+                                            className="w-full py-2 px-3 rounded-lg bg-zinc-900 hover:bg-white text-zinc-300 hover:text-black border border-zinc-800 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center space-x-1.5 transition-colors"
                                         >
                                             <Gavel className="w-3.5 h-3.5" />
                                             <span>Bring to Stage</span>
@@ -481,8 +478,8 @@ export default function PlayersIndex({ players, categories, auth_user }) {
             {/* ADD OR EDIT PLAYER MODAL */}
             {modalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-                    <div className="bg-[#0f0622] border border-purple-500/40 rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-                        <div className="flex items-center justify-between pb-4 border-b border-purple-900/60">
+                    <div className="bg-zinc-950 border border-zinc-800 rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+                        <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
                             <div>
                                 <h3 className="text-xl font-bold font-mono text-white flex items-center space-x-2">
                                     {editingPlayer ? (
@@ -492,12 +489,12 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                         </>
                                     ) : (
                                         <>
-                                            <PlusCircle className="w-5 h-5 text-fuchsia-400" />
+                                            <PlusCircle className="w-5 h-5 text-emerald-400" />
                                             <span>Add Player Category-Wise</span>
                                         </>
                                     )}
                                 </h3>
-                                <p className="text-xs font-mono text-purple-300/70 mt-0.5">
+                                <p className="text-xs font-mono text-zinc-400 mt-0.5">
                                     {editingPlayer 
                                         ? 'Update player details, category tier, or career statistics.' 
                                         : 'Create a new player and assign them directly to an auction category.'}
@@ -505,7 +502,7 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                             </div>
                             <button
                                 onClick={() => setModalOpen(false)}
-                                className="p-1 rounded-lg text-purple-400 hover:text-white hover:bg-purple-900/60 transition-colors"
+                                className="p-1 rounded-lg text-zinc-500 hover:text-white hover:bg-zinc-900 transition-colors"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -778,18 +775,18 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                             </div>
 
                             {/* Form Actions */}
-                            <div className="flex justify-end space-x-3 pt-4 border-t border-purple-900/60">
+                            <div className="flex justify-end space-x-3 pt-4 border-t border-zinc-850">
                                 <button
                                     type="button"
                                     onClick={() => setModalOpen(false)}
-                                    className="px-4 py-2 rounded-xl bg-[#160733] hover:bg-purple-900 text-purple-300 font-mono text-xs transition-colors"
+                                    className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-mono text-xs"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={submitting}
-                                    className="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:from-purple-500 hover:via-fuchsia-500 hover:to-indigo-500 text-white font-mono font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50 shadow-lg shadow-purple-950"
+                                    className="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs uppercase tracking-wider transition-all disabled:opacity-50"
                                 >
                                     {submitting 
                                         ? 'Saving Changes...' 
