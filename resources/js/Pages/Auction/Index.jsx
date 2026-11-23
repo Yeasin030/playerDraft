@@ -278,7 +278,10 @@ export default function AuctionIndex({ auction }) {
     };
 
     return (
-        <div className="min-h-screen bg-black text-zinc-100 flex flex-col font-sans selection:bg-zinc-800">
+        <div className="min-h-screen bg-[#070312] text-slate-100 flex flex-col font-sans selection:bg-purple-600 selection:text-white relative">
+            {/* Subtle background purple ambient glow */}
+            <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(147,51,234,0.15),transparent)] pointer-events-none z-0" />
+            
             <Head title="Live Cricket Auction Arena" />
 
             {/* Top Navigation */}
@@ -287,12 +290,12 @@ export default function AuctionIndex({ auction }) {
             {/* Floating Notification */}
             {notification && (
                 <div className="fixed top-20 right-6 z-50 animate-bounce">
-                    <div className={`px-4 py-3 rounded-lg shadow-2xl border text-sm font-medium flex items-center space-x-2.5 backdrop-blur-md ${
+                    <div className={`px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium flex items-center space-x-2.5 backdrop-blur-md ${
                         notification.type === 'success' 
                             ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-200' 
                             : notification.type === 'error'
                             ? 'bg-rose-950/90 border-rose-500/50 text-rose-200'
-                            : 'bg-zinc-900/90 border-zinc-700 text-zinc-200'
+                            : 'bg-purple-950/90 border-purple-500/40 text-purple-200'
                     }`}>
                         <Sparkles className="w-4 h-4 text-current" />
                         <span>{notification.msg}</span>
@@ -301,7 +304,7 @@ export default function AuctionIndex({ auction }) {
             )}
 
             {/* Categories Progression Ribbon */}
-            <div className="bg-zinc-950 border-b border-zinc-800/80 px-4 py-2.5 overflow-x-auto scrollbar-none">
+            <div className="bg-[#0b041a]/90 border-b border-purple-500/20 px-4 py-2.5 overflow-x-auto scrollbar-none relative z-10">
                 <div className="max-w-7xl mx-auto flex items-center justify-between min-w-[760px] space-x-2">
                     {categories.map((cat) => {
                         const isActive = currentCategory?.id === cat.id;
@@ -309,24 +312,24 @@ export default function AuctionIndex({ auction }) {
                         return (
                             <div
                                 key={cat.id}
-                                className={`flex-1 px-3 py-2 rounded-md border transition-all text-center ${
+                                className={`flex-1 px-3 py-2 rounded-lg border transition-all text-center ${
                                     isActive
-                                        ? 'bg-zinc-900 border-white shadow-[0_0_15px_rgba(255,255,255,0.15)] ring-1 ring-white/50'
+                                        ? 'bg-gradient-to-br from-purple-900/80 to-indigo-950/90 border-purple-400 shadow-[0_0_15px_rgba(168,85,247,0.35)] ring-1 ring-purple-400'
                                         : isDone
-                                        ? 'bg-zinc-950/50 border-zinc-800 text-zinc-500'
-                                        : 'bg-zinc-950 border-zinc-800/60 text-zinc-400 hover:border-zinc-700'
+                                        ? 'bg-[#100522]/50 border-purple-950 text-purple-400/40'
+                                        : 'bg-[#130728]/70 border-purple-900/40 text-purple-200/70 hover:border-purple-600/60'
                                 }`}
                             >
                                 <div className="flex items-center justify-center space-x-1.5">
                                     <span className="font-mono font-bold text-xs text-white">
                                         CAT {cat.code}
                                     </span>
-                                    {isDone && <CheckCircle2 className="w-3 h-3 text-emerald-500" />}
+                                    {isDone && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
                                 </div>
-                                <div className="text-[11px] font-mono tracking-tight text-zinc-400 mt-0.5">
+                                <div className="text-[11px] font-mono tracking-tight text-purple-300 mt-0.5">
                                     {cat.base_price} TK
                                 </div>
-                                <div className="text-[9px] font-mono text-zinc-500 uppercase mt-0.5">
+                                <div className="text-[9px] font-mono text-purple-400/60 uppercase mt-0.5">
                                     {cat.sold_count || 0}/6 Sold
                                 </div>
                             </div>
@@ -336,7 +339,7 @@ export default function AuctionIndex({ auction }) {
             </div>
 
             {/* Main Stage Grid */}
-            <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+            <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
                     {/* Left Column: Active Player Spotlight & Live Bid Arena (8 cols) */}
@@ -351,18 +354,22 @@ export default function AuctionIndex({ auction }) {
                                 />
 
                                 {/* Live Stage Status Strip (Countdown Bar & Next Bid info) */}
-                                <div className="bg-zinc-950 rounded-xl border border-zinc-800 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono shadow-xl">
+                                <div className="bg-[#0f0622] rounded-xl border border-purple-500/25 p-4 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono shadow-[0_4px_25px_rgba(15,6,34,0.8)]">
                                     <div className="flex items-center space-x-3 w-full sm:w-auto">
-                                        <Clock className="w-5 h-5 text-cyan-400 flex-shrink-0" />
+                                        <Clock className="w-5 h-5 text-fuchsia-400 flex-shrink-0" />
                                         <div className="flex-1">
-                                            <div className="text-[10px] uppercase tracking-widest text-zinc-500">STAGE TIMER (20s)</div>
-                                            <div className="text-xs text-zinc-400">Resets on every valid bid</div>
+                                            <div className="text-[10px] uppercase tracking-widest text-purple-400 font-bold">STAGE TIMER (20s)</div>
+                                            <div className="text-xs text-purple-300/70">Resets on every valid bid</div>
                                         </div>
                                     </div>
-                                    <div className="flex-1 w-full max-w-xs bg-zinc-900 h-2 rounded-full overflow-hidden">
+                                    <div className="flex-1 w-full max-w-xs bg-purple-950/80 h-2.5 rounded-full overflow-hidden border border-purple-900/50">
                                         <div 
                                             className={`h-full transition-all duration-1000 ${
-                                                timerSeconds <= 5 ? 'bg-rose-500' : timerSeconds <= 10 ? 'bg-amber-400' : 'bg-cyan-400'
+                                                timerSeconds <= 5 
+                                                    ? 'bg-rose-500 shadow-[0_0_10px_#f43f5e]' 
+                                                    : timerSeconds <= 10 
+                                                    ? 'bg-amber-400 shadow-[0_0_10px_#fbbf24]' 
+                                                    : 'bg-gradient-to-r from-purple-500 via-fuchsia-500 to-indigo-500 shadow-[0_0_10px_#c084fc]'
                                             }`}
                                             style={{ width: `${(timerSeconds / 20) * 100}%` }}
                                         />
@@ -373,9 +380,9 @@ export default function AuctionIndex({ auction }) {
                                         }`}>
                                             {timerSeconds}s
                                         </div>
-                                        <div className="text-right pl-4 border-l border-zinc-800">
-                                            <span className="text-[10px] uppercase text-zinc-500 block">NEXT MIN BID</span>
-                                            <span className="text-base font-bold text-emerald-400">
+                                        <div className="text-right pl-4 border-l border-purple-900/60">
+                                            <span className="text-[10px] uppercase text-purple-400 block font-bold">NEXT MIN BID</span>
+                                            <span className="text-base font-extrabold text-fuchsia-300">
                                                 {currentPlayer.next_bid_amount} TK
                                             </span>
                                         </div>
@@ -384,20 +391,21 @@ export default function AuctionIndex({ auction }) {
                             </div>
                         ) : (
                             /* Empty Stage / Standby Screen */
-                            <div className="bg-zinc-950 rounded-xl border border-zinc-800 p-12 text-center shadow-2xl relative">
-                                <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mx-auto mb-4 text-zinc-400">
+                            <div className="bg-[#0f0622] rounded-2xl border border-purple-500/25 p-12 text-center shadow-2xl relative overflow-hidden">
+                                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.1),transparent_70%)] pointer-events-none" />
+                                <div className="w-16 h-16 rounded-2xl bg-purple-950/80 border border-purple-700/60 flex items-center justify-center mx-auto mb-4 text-purple-300 shadow-[0_0_20px_rgba(168,85,247,0.3)]">
                                     <Gavel className="w-8 h-8" />
                                 </div>
                                 <h2 className="text-2xl font-bold font-mono text-white tracking-tight">
                                     AUCTION BLOCK EMPTY
                                 </h2>
-                                <p className="text-zinc-400 text-sm max-w-md mx-auto mt-2">
+                                <p className="text-purple-300/70 text-sm max-w-md mx-auto mt-2 font-mono">
                                     Waiting for Chief Auctioneer to bring the next player to the stage.
                                 </p>
 
                                 {currentUser?.is_admin && upcomingPlayers.length > 0 && (
-                                    <div className="mt-8 pt-6 border-t border-zinc-850">
-                                        <div className="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">
+                                    <div className="mt-8 pt-6 border-t border-purple-900/60 relative z-10">
+                                        <div className="text-xs font-mono uppercase tracking-widest text-purple-400 mb-3 font-bold">
                                             Fast-Track: Nominate Next Player to Stage
                                         </div>
                                         <div className="flex flex-wrap justify-center gap-3">
@@ -405,13 +413,13 @@ export default function AuctionIndex({ auction }) {
                                                 <button
                                                     key={p.id}
                                                     onClick={() => handleBringToStage(p.id)}
-                                                    className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-white text-xs font-mono text-white transition-all flex items-center space-x-2"
+                                                    className="px-4 py-2 rounded-lg bg-[#180833] hover:bg-purple-900/80 border border-purple-800 hover:border-purple-400 text-xs font-mono text-purple-200 hover:text-white transition-all flex items-center space-x-2 shadow-sm"
                                                 >
-                                                    <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] text-zinc-300">
+                                                    <span className="px-1.5 py-0.5 rounded bg-purple-950 text-[10px] text-fuchsia-300 font-bold border border-purple-800">
                                                         {p.category?.code}
                                                     </span>
                                                     <span>{p.name}</span>
-                                                    <ChevronRight className="w-3.5 h-3.5 text-zinc-400" />
+                                                    <ChevronRight className="w-3.5 h-3.5 text-purple-400" />
                                                 </button>
                                             ))}
                                         </div>
@@ -421,15 +429,15 @@ export default function AuctionIndex({ auction }) {
                         )}
 
                         {/* Recent Bids Stream Ticker */}
-                        <div className="bg-zinc-950 rounded-xl border border-zinc-800 p-5 shadow-xl">
-                            <div className="flex items-center justify-between pb-3 border-b border-zinc-850">
+                        <div className="bg-[#0f0622] rounded-xl border border-purple-500/25 p-5 shadow-xl">
+                            <div className="flex items-center justify-between pb-3 border-b border-purple-900/60">
                                 <div className="flex items-center space-x-2">
-                                    <TrendingUp className="w-4 h-4 text-emerald-400" />
+                                    <TrendingUp className="w-4 h-4 text-fuchsia-400" />
                                     <h3 className="text-xs font-mono uppercase tracking-widest font-bold text-white">
                                         Live Bid History Log
                                     </h3>
                                 </div>
-                                <span className="text-[10px] font-mono text-zinc-500">
+                                <span className="text-[10px] font-mono text-purple-400/80 font-bold">
                                     {recentBids.length} bids recorded on current player
                                 </span>
                             </div>
@@ -439,14 +447,14 @@ export default function AuctionIndex({ auction }) {
                                     recentBids.map((b) => (
                                         <div 
                                             key={b.id}
-                                            className="flex items-center justify-between p-2.5 rounded bg-zinc-900/60 border border-zinc-850 text-xs font-mono hover:bg-zinc-900 transition-colors"
+                                            className="flex items-center justify-between p-2.5 rounded-lg bg-[#14072c]/80 border border-purple-900/40 text-xs font-mono hover:bg-purple-950/60 transition-colors"
                                         >
                                             <div className="flex items-center space-x-3">
                                                 {b.team_logo ? (
                                                     <img 
                                                         src={b.team_logo} 
                                                         alt={b.team_short_code} 
-                                                        className="w-4 h-4 rounded object-contain bg-zinc-950 flex-shrink-0"
+                                                        className="w-4 h-4 rounded object-contain bg-purple-950 flex-shrink-0"
                                                     />
                                                 ) : (
                                                     <span 
@@ -454,7 +462,7 @@ export default function AuctionIndex({ auction }) {
                                                         style={{ backgroundColor: b.team_color }}
                                                     />
                                                 )}
-                                                <span className="text-zinc-400 font-mono text-[11px]">
+                                                <span className="text-purple-400 font-mono text-[11px] font-bold">
                                                     #{b.bid_count}
                                                 </span>
                                                 <span className="font-bold text-white">
@@ -462,17 +470,17 @@ export default function AuctionIndex({ auction }) {
                                                 </span>
                                             </div>
                                             <div className="flex items-center space-x-4">
-                                                <span className="font-extrabold text-emerald-400 text-sm">
+                                                <span className="font-extrabold text-fuchsia-300 text-sm">
                                                     {b.amount} TK
                                                 </span>
-                                                <span className="text-[10px] text-zinc-500">
+                                                <span className="text-[10px] text-purple-400/70">
                                                     {new Date(b.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                                                 </span>
                                             </div>
                                         </div>
                                     ))
                                 ) : (
-                                    <div className="text-center py-6 text-zinc-500 text-xs font-mono">
+                                    <div className="text-center py-6 text-purple-400/60 text-xs font-mono">
                                         No bids in the log for this round.
                                     </div>
                                 )}
@@ -485,10 +493,10 @@ export default function AuctionIndex({ auction }) {
 
                         {/* MANAGER BID TERMINAL & DYNAMIC GUARD */}
                         {currentUser?.is_manager ? (
-                            <div className="bg-zinc-950 rounded-xl border border-zinc-800 p-6 shadow-2xl space-y-5">
-                                <div className="flex items-center justify-between pb-3 border-b border-zinc-850">
+                            <div className="bg-[#0f0622] rounded-2xl border border-purple-500/30 p-6 shadow-2xl space-y-5">
+                                <div className="flex items-center justify-between pb-3 border-b border-purple-900/60">
                                     <div>
-                                        <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+                                        <div className="text-[10px] font-mono uppercase tracking-widest text-purple-400 font-bold">
                                             Team Bidding Terminal
                                         </div>
                                         <h3 className="font-extrabold font-mono text-lg text-white">
@@ -496,29 +504,29 @@ export default function AuctionIndex({ auction }) {
                                         </h3>
                                     </div>
                                     <span 
-                                        className="w-3.5 h-3.5 rounded-full"
+                                        className="w-3.5 h-3.5 rounded-full shadow-[0_0_8px_currentColor]"
                                         style={{ backgroundColor: myTeam?.color }}
                                     />
                                 </div>
 
                                 {/* Budget Breakdown Card */}
                                 <div className="grid grid-cols-2 gap-3">
-                                    <div className="bg-zinc-900 p-3 rounded-lg border border-zinc-800">
-                                        <div className="text-[10px] uppercase font-mono text-zinc-400">Total Budget</div>
+                                    <div className="bg-[#160733] p-3 rounded-xl border border-purple-900/50">
+                                        <div className="text-[10px] uppercase font-mono text-purple-400/80 font-bold">Total Budget</div>
                                         <div className="text-lg font-bold font-mono text-white mt-0.5">5,000 TK</div>
                                     </div>
-                                    <div className="bg-zinc-900 p-3 rounded-lg border border-zinc-800">
-                                        <div className="text-[10px] uppercase font-mono text-zinc-400">Remaining Budget</div>
-                                        <div className="text-lg font-bold font-mono text-emerald-400 mt-0.5">
+                                    <div className="bg-[#160733] p-3 rounded-xl border border-purple-900/50">
+                                        <div className="text-[10px] uppercase font-mono text-purple-400/80 font-bold">Remaining Budget</div>
+                                        <div className="text-lg font-bold font-mono text-fuchsia-300 mt-0.5">
                                             {myTeam?.remaining_budget || 0} TK
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* SQUAD PROGRESS: 9 Players (1 per Category A to I) */}
-                                <div className="bg-zinc-900/60 p-3.5 rounded-lg border border-zinc-800 space-y-2">
+                                <div className="bg-[#160733]/70 p-3.5 rounded-xl border border-purple-900/50 space-y-2">
                                     <div className="flex items-center justify-between text-xs font-mono">
-                                        <span className="text-zinc-400 uppercase tracking-wider text-[10px]">
+                                        <span className="text-purple-300/80 uppercase tracking-wider text-[10px] font-bold">
                                             Squad Roster Status
                                         </span>
                                         <span className="font-bold text-white">
@@ -536,10 +544,10 @@ export default function AuctionIndex({ auction }) {
                                                     title={`Category ${c.code}: ${hasCat ? 'Filled' : 'Unfilled'}`}
                                                     className={`py-1 text-center rounded text-[10px] font-mono font-bold border transition-colors ${
                                                         hasCat 
-                                                            ? 'bg-emerald-950 border-emerald-500/50 text-emerald-400' 
+                                                            ? 'bg-emerald-950/80 border-emerald-500/60 text-emerald-400' 
                                                             : isCurrentCat 
-                                                            ? 'bg-zinc-800 border-white text-white' 
-                                                            : 'bg-zinc-950 border-zinc-800 text-zinc-600'
+                                                            ? 'bg-purple-900 border-purple-400 text-white shadow-[0_0_8px_#c084fc]' 
+                                                            : 'bg-[#0f0622] border-purple-950 text-purple-600'
                                                     }`}
                                                 >
                                                     {c.code}
@@ -551,29 +559,29 @@ export default function AuctionIndex({ auction }) {
 
                                 {/* CRITICAL: DYNAMIC MAX-BID GUARD DISPLAY */}
                                 {currentPlayer && (
-                                    <div className="bg-zinc-900/80 p-4 rounded-lg border border-zinc-700/80 space-y-3">
-                                        <div className="flex items-center space-x-1.5 text-xs font-mono text-amber-400 uppercase font-bold tracking-wider">
+                                    <div className="bg-[#1b083d]/90 p-4 rounded-xl border border-purple-500/40 space-y-3 shadow-inner">
+                                        <div className="flex items-center space-x-1.5 text-xs font-mono text-amber-300 uppercase font-bold tracking-wider">
                                             <Shield className="w-3.5 h-3.5 text-amber-400" />
                                             <span>Dynamic Max-Bid Guard</span>
                                         </div>
                                         <div className="space-y-1.5 text-xs font-mono">
-                                            <div className="flex justify-between text-zinc-400">
+                                            <div className="flex justify-between text-purple-300/80">
                                                 <span>Remaining Budget:</span>
                                                 <span className="text-white font-bold">{myGuard?.remaining_budget || 0} TK</span>
                                             </div>
-                                            <div className="flex justify-between text-zinc-400">
+                                            <div className="flex justify-between text-purple-300/80">
                                                 <span>Mandatory Reserve ({myGuard?.unfilled_category_count || 0} other cats):</span>
                                                 <span className="text-amber-400 font-bold">-{myGuard?.required_reserve || 0} TK</span>
                                             </div>
-                                            <div className="h-px bg-zinc-800 my-1" />
+                                            <div className="h-px bg-purple-900/60 my-1" />
                                             <div className="flex justify-between text-sm">
                                                 <span className="text-white font-bold">Max Bid Allowed:</span>
-                                                <span className="text-emerald-400 font-extrabold text-base">
+                                                <span className="text-fuchsia-300 font-extrabold text-base">
                                                     {myGuard?.max_bid || 0} TK
                                                 </span>
                                             </div>
                                         </div>
-                                        <div className="text-[10px] font-mono text-zinc-500 leading-tight">
+                                        <div className="text-[10px] font-mono text-purple-400/60 leading-tight">
                                             * Formula enforced: You must always retain base prices for all other unfilled categories.
                                         </div>
                                     </div>
@@ -586,8 +594,8 @@ export default function AuctionIndex({ auction }) {
                                         disabled={!canBid || isBidding}
                                         className={`w-full py-4 px-6 rounded-xl font-mono font-black text-lg uppercase tracking-wider transition-all transform flex items-center justify-center space-x-2 shadow-2xl ${
                                             canBid && !isBidding
-                                                ? 'bg-white hover:bg-zinc-200 text-black active:scale-[0.98] ring-4 ring-white/20'
-                                                : 'bg-zinc-900 border border-zinc-800 text-zinc-600 cursor-not-allowed'
+                                                ? 'bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:from-purple-500 hover:via-fuchsia-500 hover:to-indigo-500 text-white active:scale-[0.98] ring-4 ring-purple-500/30 shadow-[0_0_30px_rgba(168,85,247,0.5)]'
+                                                : 'bg-purple-950/40 border border-purple-900/50 text-purple-500/50 cursor-not-allowed'
                                         }`}
                                     >
                                         <Zap className="w-5 h-5" />
@@ -602,7 +610,7 @@ export default function AuctionIndex({ auction }) {
 
                                     {/* Clear reason badge if disabled */}
                                     {currentPlayer && !canBid && (
-                                        <div className="p-2.5 rounded bg-zinc-900 border border-zinc-800 text-center text-xs font-mono text-zinc-400">
+                                        <div className="p-2.5 rounded-xl bg-[#160733] border border-purple-900/60 text-center text-xs font-mono text-purple-300">
                                             {isHighestBidder ? (
                                                 <span className="text-emerald-400 flex items-center justify-center space-x-1">
                                                     <CheckCircle2 className="w-3.5 h-3.5" />
@@ -629,15 +637,15 @@ export default function AuctionIndex({ auction }) {
 
                         {/* AUCTIONEER (ADMIN) COMMAND DESK */}
                         {currentUser?.is_admin && (
-                            <div className="bg-zinc-950 rounded-xl border border-zinc-800 p-6 shadow-2xl space-y-5">
-                                <div className="flex items-center justify-between pb-3 border-b border-zinc-850">
+                            <div className="bg-[#0f0622] rounded-2xl border border-purple-500/30 p-6 shadow-2xl space-y-5">
+                                <div className="flex items-center justify-between pb-3 border-b border-purple-900/60">
                                     <div className="flex items-center space-x-2">
-                                        <Gavel className="w-4 h-4 text-white" />
+                                        <Gavel className="w-4 h-4 text-fuchsia-400" />
                                         <h3 className="font-extrabold font-mono text-sm uppercase tracking-widest text-white">
                                             Chief Auctioneer Console
                                         </h3>
                                     </div>
-                                    <span className="px-2 py-0.5 rounded bg-white text-black font-mono text-[10px] font-bold">
+                                    <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-mono text-[10px] font-bold shadow-sm">
                                         ADMIN
                                     </span>
                                 </div>
@@ -645,17 +653,17 @@ export default function AuctionIndex({ auction }) {
                                 {/* Active Stage Actions */}
                                 {currentPlayer ? (
                                     <div className="space-y-3">
-                                        <div className="text-xs font-mono uppercase tracking-wider text-zinc-400">
+                                        <div className="text-xs font-mono uppercase tracking-wider text-purple-400 font-bold">
                                             Stage Decision
                                         </div>
                                         <div className="grid grid-cols-2 gap-3">
                                             <button
                                                 onClick={handleSell}
                                                 disabled={!currentPlayer.current_highest_bidder}
-                                                className={`py-3 px-4 rounded-lg font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 transition-all ${
+                                                className={`py-3 px-4 rounded-xl font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 transition-all ${
                                                     currentPlayer.current_highest_bidder
-                                                        ? 'bg-emerald-500 hover:bg-emerald-400 text-black shadow-lg shadow-emerald-950'
-                                                        : 'bg-zinc-900 border border-zinc-800 text-zinc-600 cursor-not-allowed'
+                                                        ? 'bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-lg shadow-emerald-950 ring-2 ring-emerald-500/40'
+                                                        : 'bg-purple-950/40 border border-purple-900/50 text-purple-500/50 cursor-not-allowed'
                                                 }`}
                                             >
                                                 <Award className="w-4 h-4" />
@@ -664,7 +672,7 @@ export default function AuctionIndex({ auction }) {
 
                                             <button
                                                 onClick={handleUnsold}
-                                                className="py-3 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-rose-400 hover:text-rose-300 font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 transition-all"
+                                                className="py-3 px-4 rounded-xl bg-[#1b082e] hover:bg-rose-950/80 border border-purple-800 hover:border-rose-700 text-rose-300 font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 transition-all shadow-sm"
                                             >
                                                 <XCircle className="w-4 h-4" />
                                                 <span>Pass: UNSOLD</span>
@@ -672,18 +680,18 @@ export default function AuctionIndex({ auction }) {
                                         </div>
 
                                         {/* Oral / Live In-Room Bidding on behalf of any team */}
-                                        <div className="pt-3 border-t border-zinc-850 space-y-2">
-                                            <div className="text-xs font-mono uppercase tracking-wider text-zinc-400">
+                                        <div className="pt-3 border-t border-purple-900/60 space-y-2">
+                                            <div className="text-xs font-mono uppercase tracking-wider text-purple-400 font-bold">
                                                 Proxy Bid On Behalf of Team:
                                             </div>
                                             <div className="flex space-x-2">
                                                 <select
                                                     value={selectedAdminTeam}
                                                     onChange={(e) => setSelectedAdminTeam(e.target.value)}
-                                                    className="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg text-xs font-mono text-white p-2"
+                                                    className="flex-1 bg-[#160733] border border-purple-800/80 rounded-xl text-xs font-mono text-white p-2.5 focus:border-purple-400 focus:ring-1 focus:ring-purple-400"
                                                 >
                                                     {teams.map((t) => (
-                                                        <option key={t.id} value={t.id}>
+                                                        <option key={t.id} value={t.id} className="bg-[#0f0622]">
                                                             {t.name} (Rem: {t.remaining_budget} TK)
                                                         </option>
                                                     ))}
@@ -691,7 +699,7 @@ export default function AuctionIndex({ auction }) {
                                                 <button
                                                     onClick={() => handlePlaceBid(selectedAdminTeam)}
                                                     disabled={isBidding}
-                                                    className="px-3 py-2 bg-zinc-100 hover:bg-white text-black font-mono font-bold text-xs rounded-lg uppercase"
+                                                    className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-mono font-bold text-xs rounded-xl uppercase shadow-md transition-all"
                                                 >
                                                     Bid
                                                 </button>
@@ -701,29 +709,29 @@ export default function AuctionIndex({ auction }) {
                                 ) : (
                                     /* Bring Next Player to Stage */
                                     <div className="space-y-3">
-                                        <div className="text-xs font-mono uppercase tracking-wider text-zinc-400">
+                                        <div className="text-xs font-mono uppercase tracking-wider text-purple-400 font-bold">
                                             Bring Player to Stage:
                                         </div>
                                         <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
                                             {upcomingPlayers.map((p) => (
                                                 <div 
                                                     key={p.id}
-                                                    className="p-2.5 rounded bg-zinc-900 border border-zinc-800 flex items-center justify-between text-xs font-mono hover:border-zinc-700 transition-colors"
+                                                    className="p-2.5 rounded-xl bg-[#160733] border border-purple-900/50 flex items-center justify-between text-xs font-mono hover:border-purple-600 transition-colors"
                                                 >
                                                     <div>
                                                         <div className="font-bold text-white flex items-center space-x-2">
-                                                            <span className="px-1.5 py-0.5 rounded bg-zinc-800 text-[10px] text-zinc-300">
+                                                            <span className="px-1.5 py-0.5 rounded bg-purple-950 text-[10px] text-fuchsia-300 font-bold border border-purple-800">
                                                                 Cat {p.category?.code}
                                                             </span>
                                                             <span>{p.name}</span>
                                                         </div>
-                                                        <div className="text-[10px] text-zinc-500 mt-0.5">
+                                                        <div className="text-[10px] text-purple-300/60 mt-0.5">
                                                             {p.role} • Base {p.category?.base_price} TK
                                                         </div>
                                                     </div>
                                                     <button
                                                         onClick={() => handleBringToStage(p.id)}
-                                                        className="px-3 py-1.5 rounded bg-white hover:bg-zinc-200 text-black font-bold uppercase text-[11px] tracking-wider transition-colors"
+                                                        className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold uppercase text-[11px] tracking-wider transition-all shadow-sm"
                                                     >
                                                         Stage
                                                     </button>
@@ -734,10 +742,10 @@ export default function AuctionIndex({ auction }) {
                                 )}
 
                                 {/* Auction Reset Button */}
-                                <div className="pt-4 border-t border-zinc-850">
+                                <div className="pt-4 border-t border-purple-900/60">
                                     <button
                                         onClick={() => setResetModalOpen(true)}
-                                        className="w-full py-2.5 px-4 rounded-lg bg-zinc-900 hover:bg-rose-950/60 border border-zinc-800 hover:border-rose-700/60 text-xs font-mono text-zinc-400 hover:text-rose-300 uppercase tracking-wider transition-all flex items-center justify-center space-x-2"
+                                        className="w-full py-2.5 px-4 rounded-xl bg-[#160733] hover:bg-rose-950/80 border border-purple-900 hover:border-rose-700/60 text-xs font-mono text-purple-300 hover:text-rose-300 uppercase tracking-wider transition-all flex items-center justify-center space-x-2"
                                     >
                                         <RotateCcw className="w-3.5 h-3.5" />
                                         <span>Reset Entire Auction</span>
@@ -748,28 +756,28 @@ export default function AuctionIndex({ auction }) {
 
                         {/* SPECTATOR / GUEST WELCOME CARD */}
                         {!currentUser && (
-                            <div className="bg-zinc-950 rounded-xl border border-zinc-800 p-6 shadow-2xl text-center space-y-4">
-                                <Shield className="w-10 h-10 text-zinc-400 mx-auto" />
+                            <div className="bg-[#0f0622] rounded-2xl border border-purple-500/30 p-6 shadow-2xl text-center space-y-4">
+                                <Shield className="w-10 h-10 text-purple-400 mx-auto" />
                                 <h3 className="text-lg font-bold font-mono text-white">
                                     Live Spectator Mode
                                 </h3>
-                                <p className="text-xs text-zinc-400 font-mono">
-                                    You are viewing the high-contrast live broadcast. Switch identity to test manager bidding or auctioneer controls.
+                                <p className="text-xs text-purple-300/70 font-mono">
+                                    You are viewing the purple broadcast arena. Switch identity to test manager bidding or auctioneer controls.
                                 </p>
                                 <div className="pt-2">
-                                    <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 block mb-2">
+                                    <span className="text-[10px] font-mono uppercase tracking-widest text-purple-400 block mb-2 font-bold">
                                         Quick 1-Click Test Login:
                                     </span>
                                     <div className="grid grid-cols-2 gap-2">
                                         <button
                                             onClick={() => router.post(route('user.switch', 1))}
-                                            className="px-3 py-2 rounded bg-zinc-900 hover:bg-white hover:text-black border border-zinc-700 text-xs font-mono transition-colors"
+                                            className="px-3 py-2 rounded-xl bg-[#160733] hover:bg-purple-900 border border-purple-800 text-xs font-mono text-purple-200 transition-colors"
                                         >
                                             Auctioneer
                                         </button>
                                         <button
                                             onClick={() => router.post(route('user.switch', 2))}
-                                            className="px-3 py-2 rounded bg-zinc-900 hover:bg-white hover:text-black border border-zinc-700 text-xs font-mono transition-colors"
+                                            className="px-3 py-2 rounded-xl bg-[#160733] hover:bg-purple-900 border border-purple-800 text-xs font-mono text-purple-200 transition-colors"
                                         >
                                             Dhaka Manager
                                         </button>
@@ -779,15 +787,15 @@ export default function AuctionIndex({ auction }) {
                         )}
 
                         {/* LIVE LEAGUE TABLE / ALL 6 TEAMS SUMMARY */}
-                        <div className="bg-zinc-950 rounded-xl border border-zinc-800 p-5 shadow-xl space-y-4">
-                            <div className="flex items-center justify-between pb-3 border-b border-zinc-850">
+                        <div className="bg-[#0f0622] rounded-2xl border border-purple-500/25 p-5 shadow-xl space-y-4">
+                            <div className="flex items-center justify-between pb-3 border-b border-purple-900/60">
                                 <div className="flex items-center space-x-2">
-                                    <Users className="w-4 h-4 text-white" />
+                                    <Users className="w-4 h-4 text-fuchsia-400" />
                                     <h3 className="text-xs font-mono uppercase tracking-widest font-bold text-white">
                                         League Standings & Budgets
                                     </h3>
                                 </div>
-                                <span className="text-[10px] font-mono text-zinc-500">
+                                <span className="text-[10px] font-mono text-purple-400/80 font-bold">
                                     6 Teams
                                 </span>
                             </div>
@@ -798,10 +806,10 @@ export default function AuctionIndex({ auction }) {
                                     return (
                                         <div 
                                             key={t.id}
-                                            className={`p-3 rounded-lg border transition-all ${
+                                            className={`p-3 rounded-xl border transition-all ${
                                                 isLeading 
-                                                    ? 'bg-zinc-900 border-white ring-1 ring-white/30' 
-                                                    : 'bg-zinc-900/50 border-zinc-850 hover:border-zinc-750'
+                                                    ? 'bg-gradient-to-r from-purple-950/90 to-[#220b48] border-purple-400 ring-1 ring-purple-400/50 shadow-[0_0_15px_rgba(168,85,247,0.25)]' 
+                                                    : 'bg-[#14072c]/70 border-purple-900/40 hover:border-purple-600/40'
                                             }`}
                                         >
                                             <div className="flex items-center justify-between">
@@ -810,7 +818,7 @@ export default function AuctionIndex({ auction }) {
                                                         <img 
                                                             src={t.logo} 
                                                             alt={t.name} 
-                                                            className="w-7 h-7 rounded-lg object-contain bg-zinc-950 border border-zinc-800 p-0.5 flex-shrink-0"
+                                                            className="w-7 h-7 rounded-lg object-contain bg-purple-950 border border-purple-800 p-0.5 flex-shrink-0"
                                                         />
                                                     ) : (
                                                         <span 
@@ -822,23 +830,23 @@ export default function AuctionIndex({ auction }) {
                                                         <div className="font-bold text-white text-xs font-mono">
                                                             {t.name}
                                                         </div>
-                                                        <div className="text-[10px] text-zinc-500 font-mono">
+                                                        <div className="text-[10px] text-purple-300/60 font-mono">
                                                             Squad: {t.squad_count}/9 Players
                                                         </div>
                                                     </div>
                                                 </div>
                                                 <div className="text-right font-mono">
-                                                    <div className="text-xs font-bold text-emerald-400">
+                                                    <div className="text-xs font-bold text-fuchsia-300">
                                                         {t.remaining_budget} TK
                                                     </div>
-                                                    <div className="text-[10px] text-zinc-500">
+                                                    <div className="text-[10px] text-purple-400/70">
                                                         Spent: {t.spent_budget} TK
                                                     </div>
                                                 </div>
                                             </div>
 
                                             {/* Category Mini Badges */}
-                                            <div className="flex items-center space-x-1 mt-2 pt-2 border-t border-zinc-850/80">
+                                            <div className="flex items-center space-x-1 mt-2 pt-2 border-t border-purple-900/50">
                                                 {categories.map((c) => {
                                                     const hasCat = t.drafted_category_codes?.includes(c.code);
                                                     return (
@@ -846,8 +854,8 @@ export default function AuctionIndex({ auction }) {
                                                             key={c.id}
                                                             className={`flex-1 text-center py-0.5 rounded text-[8px] font-mono font-bold ${
                                                                 hasCat 
-                                                                    ? 'bg-emerald-950 text-emerald-300 border border-emerald-600/40' 
-                                                                    : 'bg-zinc-950 text-zinc-650 border border-zinc-850'
+                                                                    ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-600/40' 
+                                                                    : 'bg-[#0f0622] text-purple-700 border border-purple-950'
                                                             }`}
                                                         >
                                                             {c.code}
@@ -868,26 +876,26 @@ export default function AuctionIndex({ auction }) {
             {/* Reset Auction Confirmation Modal */}
             {resetModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-                    <div className="bg-zinc-950 border border-zinc-800 rounded-xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+                    <div className="bg-[#0f0622] border border-purple-500/40 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
                         <div className="w-12 h-12 rounded-full bg-rose-950/80 border border-rose-600/50 flex items-center justify-center text-rose-400">
                             <AlertCircle className="w-6 h-6" />
                         </div>
                         <h3 className="text-lg font-bold font-mono text-white">
                             Reset Entire Auction?
                         </h3>
-                        <p className="text-xs font-mono text-zinc-400 leading-relaxed">
+                        <p className="text-xs font-mono text-purple-300/80 leading-relaxed">
                             This will wipe all placed bids, reset team spent budgets back to 5,000 TK, release all drafted players back to UPCOMING, and reset the stage. This action is irreversible.
                         </p>
-                        <div className="flex justify-end space-x-3 pt-4 border-t border-zinc-850">
+                        <div className="flex justify-end space-x-3 pt-4 border-t border-purple-900/60">
                             <button
                                 onClick={() => setResetModalOpen(false)}
-                                className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 font-mono text-xs"
+                                className="px-4 py-2 rounded-xl bg-[#160733] hover:bg-purple-900 text-purple-300 font-mono text-xs transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleResetAuction}
-                                className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-mono font-bold text-xs uppercase tracking-wider"
+                                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-mono font-bold text-xs uppercase tracking-wider transition-colors shadow-lg shadow-rose-950"
                             >
                                 Confirm Reset
                             </button>

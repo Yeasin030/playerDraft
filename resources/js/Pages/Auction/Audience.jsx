@@ -237,26 +237,29 @@ export default function AudienceScreen({ auction }) {
     }, [isTimerRunning, currentPlayer]);
 
     return (
-        <div className="min-h-screen bg-black text-white flex flex-col font-sans selection:bg-zinc-800 overflow-x-hidden select-none">
+        <div className="min-h-screen bg-[#070312] text-white flex flex-col font-sans selection:bg-purple-600 selection:text-white overflow-x-hidden select-none relative">
+            {/* Subtle background purple ambient glow */}
+            <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(147,51,234,0.18),transparent_65%)] pointer-events-none z-0" />
+
             <Head title="Audience Big-Screen Live Broadcast - PlayerDraft" />
 
             {/* BROADCAST TOP CONTROL STRIP */}
-            <header className="bg-zinc-950 border-b border-zinc-800 px-6 py-3 flex items-center justify-between z-40">
+            <header className="bg-[#0b041a]/95 border-b border-purple-500/20 px-6 py-3 flex items-center justify-between z-40 backdrop-blur-md shadow-md">
                 <div className="flex items-center space-x-6">
                     <div className="flex items-center space-x-3">
-                        <div className="w-9 h-9 rounded bg-white text-black font-mono font-black text-lg flex items-center justify-center tracking-tighter">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 via-fuchsia-600 to-indigo-700 border border-purple-400/40 text-white font-mono font-black text-lg flex items-center justify-center tracking-tighter shadow-[0_0_15px_rgba(168,85,247,0.4)]">
                             PD
                         </div>
                         <div>
                             <div className="font-mono font-extrabold text-xl tracking-tight text-white flex items-center space-x-2">
                                 <span>PLAYER DRAFT</span>
-                                <span className="text-zinc-600">/</span>
-                                <span className="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/80 border border-emerald-500/40 px-2 py-0.5 rounded">
+                                <span className="text-purple-600">/</span>
+                                <span className="text-xs font-bold uppercase tracking-widest text-fuchsia-300 bg-purple-950/80 border border-purple-500/40 px-2.5 py-0.5 rounded-full shadow-sm">
                                     STADIUM FEED
                                 </span>
                             </div>
-                            <div className="text-[11px] font-mono text-zinc-500 flex items-center space-x-2">
-                                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                            <div className="text-[11px] font-mono text-purple-300/70 flex items-center space-x-2 font-medium">
+                                <span className="w-2 h-2 rounded-full bg-fuchsia-400 animate-ping"></span>
                                 <span>LIVE BROADCAST • 6 TEAMS • 54 PLAYERS</span>
                             </div>
                         </div>
@@ -265,24 +268,24 @@ export default function AudienceScreen({ auction }) {
 
                 {/* Clock & Controls */}
                 <div className="flex items-center space-x-4">
-                    <div className="hidden sm:flex flex-col text-right font-mono pr-4 border-r border-zinc-800">
-                        <span className="text-[10px] text-zinc-500 uppercase tracking-widest">AUCTION TIME</span>
+                    <div className="hidden sm:flex flex-col text-right font-mono pr-4 border-r border-purple-900/60">
+                        <span className="text-[10px] text-purple-400 uppercase tracking-widest font-bold">AUCTION TIME</span>
                         <span className="text-sm font-bold text-white">{currentTime}</span>
                     </div>
 
                     {/* Sound Toggle */}
                     <button
                         onClick={toggleSound}
-                        className="p-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors"
+                        className="p-2.5 rounded-xl bg-[#160733] hover:bg-purple-900/80 border border-purple-800 text-purple-200 hover:text-white transition-all shadow-sm"
                         title={soundOn ? 'Mute Sounds' : 'Unmute Sounds'}
                     >
-                        {soundOn ? <Volume2 className="w-5 h-5 text-emerald-400" /> : <VolumeX className="w-5 h-5 text-zinc-500" />}
+                        {soundOn ? <Volume2 className="w-5 h-5 text-fuchsia-400" /> : <VolumeX className="w-5 h-5 text-purple-400/50" />}
                     </button>
 
                     {/* Fullscreen Toggle */}
                     <button
                         onClick={toggleFullscreen}
-                        className="p-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white transition-colors"
+                        className="p-2.5 rounded-xl bg-[#160733] hover:bg-purple-900/80 border border-purple-800 text-purple-200 hover:text-white transition-all shadow-sm"
                         title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen (Projector Mode)'}
                     >
                         {isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
@@ -291,7 +294,7 @@ export default function AudienceScreen({ auction }) {
                     {/* Exit to normal floor */}
                     <Link
                         href="/"
-                        className="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-xs font-mono text-zinc-300 hover:text-white flex items-center space-x-1.5 transition-colors"
+                        className="px-3.5 py-2 rounded-xl bg-[#160733] hover:bg-purple-900/80 border border-purple-800 text-xs font-mono text-purple-200 hover:text-white flex items-center space-x-1.5 transition-all shadow-sm"
                     >
                         <ArrowLeft className="w-3.5 h-3.5" />
                         <span>Interactive Floor</span>
@@ -300,7 +303,7 @@ export default function AudienceScreen({ auction }) {
             </header>
 
             {/* CATEGORIES PROGRESSION BROADCAST RIBBON */}
-            <div className="bg-zinc-950/80 border-b border-zinc-850 px-6 py-2.5 overflow-x-auto scrollbar-none">
+            <div className="bg-[#0b041a]/90 border-b border-purple-500/20 px-6 py-2.5 overflow-x-auto scrollbar-none relative z-10">
                 <div className="max-w-[1600px] mx-auto flex items-center justify-between min-w-[900px] space-x-3">
                     {categories.map((cat) => {
                         const isActive = currentCategory?.id === cat.id;
@@ -308,12 +311,12 @@ export default function AudienceScreen({ auction }) {
                         return (
                             <div
                                 key={cat.id}
-                                className={`flex-1 px-4 py-2 rounded-lg border transition-all text-center ${
+                                className={`flex-1 px-4 py-2 rounded-xl border transition-all text-center ${
                                     isActive
-                                        ? 'bg-zinc-900 border-white ring-2 ring-white/50 shadow-[0_0_20px_rgba(255,255,255,0.2)]'
+                                        ? 'bg-gradient-to-br from-purple-900/80 to-indigo-950/90 border-purple-400 ring-2 ring-purple-400/50 shadow-[0_0_20px_rgba(168,85,247,0.35)]'
                                         : isDone
-                                        ? 'bg-zinc-950/40 border-zinc-850 text-zinc-600'
-                                        : 'bg-zinc-950 border-zinc-850 text-zinc-400'
+                                        ? 'bg-[#100522]/50 border-purple-950 text-purple-400/40'
+                                        : 'bg-[#130728]/70 border-purple-900/40 text-purple-300/70 hover:border-purple-600/60'
                                 }`}
                             >
                                 <div className="flex items-center justify-center space-x-1.5">
@@ -322,10 +325,10 @@ export default function AudienceScreen({ auction }) {
                                     </span>
                                     {isDone && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
                                 </div>
-                                <div className="text-xs font-mono text-zinc-400 mt-0.5">
+                                <div className="text-xs font-mono text-purple-300 mt-0.5">
                                     Base {cat.base_price} TK
                                 </div>
-                                <div className="text-[10px] font-mono text-zinc-500 mt-0.5">
+                                <div className="text-[10px] font-mono text-purple-400/60 mt-0.5">
                                     {cat.sold_count || 0}/6 Drafted
                                 </div>
                             </div>
@@ -335,11 +338,11 @@ export default function AudienceScreen({ auction }) {
             </div>
 
             {/* MAIN AUDIENCE STADIUM ARENA */}
-            <main className="flex-1 max-w-[1600px] w-full mx-auto p-6 lg:p-8 flex flex-col justify-between space-y-8">
+            <main className="flex-1 max-w-[1600px] w-full mx-auto p-6 lg:p-8 flex flex-col justify-between space-y-8 relative z-10">
 
                 {/* 1. CELEBRATION OVERLAY (SOLD BANNER) */}
                 {soldCelebration && (
-                    <div className="rounded-2xl p-8 bg-zinc-950 border-2 border-emerald-500/80 shadow-[0_0_80px_rgba(16,185,129,0.3)] animate-in fade-in zoom-in duration-300 relative overflow-hidden text-center space-y-4">
+                    <div className="rounded-2xl p-8 bg-[#0f0622] border-2 border-emerald-500/80 shadow-[0_0_80px_rgba(16,185,129,0.3)] animate-in fade-in zoom-in duration-300 relative overflow-hidden text-center space-y-4">
                         <div className="flex items-center justify-center space-x-2 text-emerald-400 font-mono text-sm uppercase tracking-widest font-black">
                             <Sparkles className="w-5 h-5 text-emerald-400 animate-spin" />
                             <span>HAMMER DOWN • OFFICIAL CONTRACT SIGNED</span>
@@ -348,10 +351,10 @@ export default function AudienceScreen({ auction }) {
                         <div className="text-6xl sm:text-7xl font-mono font-black text-white tracking-tight">
                             SOLD TO <span style={{ color: soldCelebration.teamColor }}>{soldCelebration.teamName}</span>
                         </div>
-                        <div className="text-3xl sm:text-4xl font-mono text-zinc-300">
+                        <div className="text-3xl sm:text-4xl font-mono text-purple-200">
                             {soldCelebration.playerName} • Category {soldCelebration.categoryCode}
                         </div>
-                        <div className="inline-block px-6 py-2 rounded-xl bg-zinc-900 border border-zinc-700 font-mono font-extrabold text-3xl sm:text-4xl text-emerald-400">
+                        <div className="inline-block px-6 py-2 rounded-xl bg-purple-950/80 border border-purple-700/60 font-mono font-extrabold text-3xl sm:text-4xl text-emerald-400">
                             FINAL PRICE: {soldCelebration.soldPrice} TK
                         </div>
                     </div>
@@ -359,7 +362,7 @@ export default function AudienceScreen({ auction }) {
 
                 {/* 2. UNSOLD ALERT BANNER */}
                 {unsoldAlert && (
-                    <div className="rounded-2xl p-8 bg-zinc-950 border-2 border-rose-500/80 shadow-[0_0_80px_rgba(244,63,94,0.3)] animate-in fade-in zoom-in duration-300 text-center space-y-2">
+                    <div className="rounded-2xl p-8 bg-[#0f0622] border-2 border-rose-500/80 shadow-[0_0_80px_rgba(244,63,94,0.3)] animate-in fade-in zoom-in duration-300 text-center space-y-2">
                         <div className="text-rose-400 font-mono text-sm uppercase tracking-widest font-black flex items-center justify-center space-x-2">
                             <XCircle className="w-5 h-5 text-rose-400" />
                             <span>HAMMER DOWN • NO BIDS PLACED</span>
@@ -367,7 +370,7 @@ export default function AudienceScreen({ auction }) {
                         <div className="text-5xl sm:text-6xl font-mono font-black text-white">
                             {unsoldAlert.playerName} (Cat {unsoldAlert.categoryCode}) — UNSOLD
                         </div>
-                        <div className="text-zinc-400 font-mono text-sm">
+                        <div className="text-purple-300/70 font-mono text-sm">
                             Player moves to re-auction pool.
                         </div>
                     </div>
@@ -383,23 +386,27 @@ export default function AudienceScreen({ auction }) {
                         />
 
                         {/* Stadium Stage Clock Bar */}
-                        <div className="max-w-5xl mx-auto bg-zinc-950 rounded-2xl border border-zinc-800 p-5 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-6">
+                        <div className="max-w-5xl mx-auto bg-[#0f0622] rounded-2xl border border-purple-500/25 p-5 shadow-[0_4px_30px_rgba(15,6,34,0.9)] flex flex-col sm:flex-row items-center justify-between gap-6">
                             <div className="flex items-center space-x-3">
-                                <Clock className="w-6 h-6 text-cyan-400" />
+                                <Clock className="w-6 h-6 text-fuchsia-400" />
                                 <div>
-                                    <span className="text-xs font-mono uppercase tracking-widest text-zinc-400 block font-bold">
+                                    <span className="text-xs font-mono uppercase tracking-widest text-purple-400 block font-bold">
                                         AUCTION CLOCK
                                     </span>
-                                    <span className="text-xs font-mono text-zinc-500">
+                                    <span className="text-xs font-mono text-purple-300/70">
                                         Auto-resets to 20s on every valid bid
                                     </span>
                                 </div>
                             </div>
 
-                            <div className="flex-1 w-full max-w-md bg-zinc-900 h-3 rounded-full overflow-hidden">
+                            <div className="flex-1 w-full max-w-md bg-purple-950/80 h-3 rounded-full overflow-hidden border border-purple-900/50">
                                 <div 
                                     className={`h-full transition-all duration-1000 ${
-                                        timerSeconds <= 5 ? 'bg-rose-500' : timerSeconds <= 10 ? 'bg-amber-400' : 'bg-cyan-400'
+                                        timerSeconds <= 5 
+                                            ? 'bg-rose-500 shadow-[0_0_10px_#f43f5e]' 
+                                            : timerSeconds <= 10 
+                                            ? 'bg-amber-400 shadow-[0_0_10px_#fbbf24]' 
+                                            : 'bg-gradient-to-r from-purple-500 via-fuchsia-500 to-indigo-500 shadow-[0_0_10px_#c084fc]'
                                     }`}
                                     style={{ width: `${(timerSeconds / 20) * 100}%` }}
                                 />
@@ -409,11 +416,11 @@ export default function AudienceScreen({ auction }) {
                                 <div className={`text-4xl font-mono font-black ${
                                     timerSeconds <= 5 ? 'text-rose-500 animate-pulse' : timerSeconds <= 10 ? 'text-amber-400' : 'text-white'
                                 }`}>
-                                    {timerSeconds}<span className="text-xl text-zinc-600 font-normal">s</span>
+                                    {timerSeconds}<span className="text-xl text-purple-400/60 font-normal">s</span>
                                 </div>
-                                <div className="text-right pl-6 border-l border-zinc-800 font-mono">
-                                    <span className="text-[10px] uppercase text-zinc-500 block">NEXT MIN BID</span>
-                                    <span className="text-xl font-bold text-emerald-400">
+                                <div className="text-right pl-6 border-l border-purple-900/60 font-mono">
+                                    <span className="text-[10px] uppercase text-purple-400 block font-bold">NEXT MIN BID</span>
+                                    <span className="text-xl font-bold text-fuchsia-300">
                                         {currentPlayer.next_bid_amount} TK
                                     </span>
                                 </div>
@@ -422,19 +429,20 @@ export default function AudienceScreen({ auction }) {
                     </div>
                 ) : (
                     /* Standby / Intermission Display */
-                    <div className="bg-zinc-950 rounded-3xl border border-zinc-800 p-16 text-center shadow-2xl space-y-6 my-auto">
-                        <div className="w-20 h-20 rounded-3xl bg-zinc-900 border border-zinc-700 flex items-center justify-center mx-auto text-zinc-300">
-                            <Radio className="w-10 h-10 animate-pulse text-emerald-400" />
+                    <div className="bg-[#0f0622] rounded-3xl border border-purple-500/30 p-16 text-center shadow-2xl space-y-6 my-auto relative overflow-hidden">
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(168,85,247,0.12),transparent_70%)] pointer-events-none" />
+                        <div className="w-20 h-20 rounded-3xl bg-[#160733] border border-purple-700/60 flex items-center justify-center mx-auto text-purple-300 shadow-[0_0_25px_rgba(168,85,247,0.3)]">
+                            <Radio className="w-10 h-10 animate-pulse text-fuchsia-400" />
                         </div>
-                        <div className="space-y-2">
+                        <div className="space-y-2 relative z-10">
                             <h2 className="text-4xl sm:text-5xl font-black font-mono text-white tracking-tight">
                                 AUCTION STAGE STANDBY
                             </h2>
-                            <p className="text-base text-zinc-400 font-mono max-w-lg mx-auto">
+                            <p className="text-base text-purple-300/70 font-mono max-w-lg mx-auto">
                                 The Chief Auctioneer is preparing the next player for presentation.
                             </p>
                         </div>
-                        <div className="inline-block px-5 py-2 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-400">
+                        <div className="inline-block px-5 py-2 rounded-full bg-[#160733] border border-purple-800 text-xs font-mono text-purple-300 relative z-10">
                             Current Queue: Category {currentCategory?.code} • Base Price {currentCategory?.base_price} TK
                         </div>
                     </div>
@@ -444,15 +452,15 @@ export default function AudienceScreen({ auction }) {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4">
 
                     {/* Live Bid Stream Ticker (4 cols) */}
-                    <div className="lg:col-span-4 bg-zinc-950 rounded-xl border border-zinc-800 p-5 shadow-xl">
-                        <div className="flex items-center justify-between pb-3 border-b border-zinc-850">
+                    <div className="lg:col-span-4 bg-[#0f0622] rounded-2xl border border-purple-500/25 p-5 shadow-xl">
+                        <div className="flex items-center justify-between pb-3 border-b border-purple-900/60">
                             <div className="flex items-center space-x-2">
-                                <TrendingUp className="w-4 h-4 text-emerald-400" />
+                                <TrendingUp className="w-4 h-4 text-fuchsia-400" />
                                 <h3 className="text-xs font-mono uppercase tracking-widest font-bold text-white">
                                     Real-Time Bid Stream
                                 </h3>
                             </div>
-                            <span className="text-[10px] font-mono text-zinc-500">
+                            <span className="text-[10px] font-mono text-purple-400/80 font-bold">
                                 Zero-latency sync
                             </span>
                         </div>
@@ -462,14 +470,14 @@ export default function AudienceScreen({ auction }) {
                                 recentBids.map((b) => (
                                     <div 
                                         key={b.id}
-                                        className="flex items-center justify-between p-2.5 rounded-lg bg-zinc-900/60 border border-zinc-850 text-xs font-mono"
+                                        className="flex items-center justify-between p-2.5 rounded-xl bg-[#14072c]/80 border border-purple-900/40 text-xs font-mono"
                                     >
                                         <div className="flex items-center space-x-2.5">
                                             {b.team_logo ? (
                                                 <img 
                                                     src={b.team_logo} 
                                                     alt={b.team_short_code} 
-                                                    className="w-4 h-4 rounded object-contain bg-zinc-950 flex-shrink-0"
+                                                    className="w-4 h-4 rounded object-contain bg-purple-950 flex-shrink-0"
                                                 />
                                             ) : (
                                                 <span 
@@ -477,16 +485,16 @@ export default function AudienceScreen({ auction }) {
                                                     style={{ backgroundColor: b.team_color }}
                                                 />
                                             )}
-                                            <span className="text-zinc-500 text-[11px]">#{b.bid_count}</span>
+                                            <span className="text-purple-400 font-bold text-[11px]">#{b.bid_count}</span>
                                             <span className="font-bold text-white">{b.team_name}</span>
                                         </div>
-                                        <span className="font-extrabold text-emerald-400 text-sm">
+                                        <span className="font-extrabold text-fuchsia-300 text-sm">
                                             {b.amount} TK
                                         </span>
                                     </div>
                                 ))
                             ) : (
-                                <div className="text-center py-8 text-zinc-600 font-mono text-xs">
+                                <div className="text-center py-8 text-purple-400/50 font-mono text-xs">
                                     Awaiting bids for this player.
                                 </div>
                             )}
@@ -494,15 +502,15 @@ export default function AudienceScreen({ auction }) {
                     </div>
 
                     {/* All 6 Teams Stadium Leaderboard (8 cols) */}
-                    <div className="lg:col-span-8 bg-zinc-950 rounded-xl border border-zinc-800 p-5 shadow-xl">
-                        <div className="flex items-center justify-between pb-3 border-b border-zinc-850">
+                    <div className="lg:col-span-8 bg-[#0f0622] rounded-2xl border border-purple-500/25 p-5 shadow-xl">
+                        <div className="flex items-center justify-between pb-3 border-b border-purple-900/60">
                             <div className="flex items-center space-x-2">
-                                <Users className="w-4 h-4 text-white" />
+                                <Users className="w-4 h-4 text-fuchsia-400" />
                                 <h3 className="text-xs font-mono uppercase tracking-widest font-bold text-white">
                                     Franchise Standings & Remaining Budgets
                                 </h3>
                             </div>
-                            <span className="text-[10px] font-mono text-zinc-500">
+                            <span className="text-[10px] font-mono text-purple-400/80 font-bold">
                                 5,000 TK Initial Cap
                             </span>
                         </div>
@@ -513,10 +521,10 @@ export default function AudienceScreen({ auction }) {
                                 return (
                                     <div 
                                         key={t.id}
-                                        className={`p-3 rounded-lg border transition-all ${
+                                        className={`p-3 rounded-xl border transition-all ${
                                             isLeading 
-                                                ? 'bg-zinc-900 border-white ring-1 ring-white/40' 
-                                                : 'bg-zinc-900/40 border-zinc-850'
+                                                ? 'bg-gradient-to-r from-purple-950/90 to-[#220b48] border-purple-400 ring-1 ring-purple-400/50 shadow-[0_0_15px_rgba(168,85,247,0.25)]' 
+                                                : 'bg-[#14072c]/70 border-purple-900/40 hover:border-purple-600/40'
                                         }`}
                                     >
                                         <div className="flex items-center justify-between">
@@ -525,7 +533,7 @@ export default function AudienceScreen({ auction }) {
                                                     <img 
                                                         src={t.logo} 
                                                         alt={t.name} 
-                                                        className="w-7 h-7 rounded-lg object-contain bg-zinc-950 border border-zinc-800 p-0.5 flex-shrink-0"
+                                                        className="w-7 h-7 rounded-lg object-contain bg-purple-950 border border-purple-800 p-0.5 flex-shrink-0"
                                                     />
                                                 ) : (
                                                     <span 
@@ -537,23 +545,23 @@ export default function AudienceScreen({ auction }) {
                                                     <div className="font-bold text-white text-xs font-mono truncate max-w-[120px]">
                                                         {t.name}
                                                     </div>
-                                                    <div className="text-[10px] text-zinc-500 font-mono">
+                                                    <div className="text-[10px] text-purple-300/60 font-mono">
                                                         Drafted: {t.squad_count}/9
                                                     </div>
                                                 </div>
                                             </div>
                                             <div className="text-right font-mono">
-                                                <div className="text-xs font-bold text-emerald-400">
+                                                <div className="text-xs font-bold text-fuchsia-300">
                                                     {t.remaining_budget} TK
                                                 </div>
-                                                <div className="text-[9px] text-zinc-500">
+                                                <div className="text-[9px] text-purple-400/70">
                                                     Spent {t.spent_budget}
                                                 </div>
                                             </div>
                                         </div>
 
                                         {/* Category Mini Checklist */}
-                                        <div className="flex items-center space-x-0.5 mt-2 pt-2 border-t border-zinc-850">
+                                        <div className="flex items-center space-x-0.5 mt-2 pt-2 border-t border-purple-900/50">
                                             {categories.map((c) => {
                                                 const hasCat = t.drafted_category_codes?.includes(c.code);
                                                 return (
@@ -561,8 +569,8 @@ export default function AudienceScreen({ auction }) {
                                                         key={c.id}
                                                         className={`flex-1 text-center py-0.5 rounded text-[8px] font-mono font-bold ${
                                                             hasCat 
-                                                                ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40' 
-                                                                : 'bg-zinc-950 text-zinc-700 border border-zinc-850'
+                                                                ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-500/40' 
+                                                                : 'bg-[#0f0622] text-purple-700 border border-purple-950'
                                                         }`}
                                                     >
                                                         {c.code}
