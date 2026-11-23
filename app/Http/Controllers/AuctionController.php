@@ -373,6 +373,8 @@ class AuctionController extends Controller
             'name' => 'required|string|max:100',
             'category_id' => 'required|integer|exists:categories,id',
             'role' => 'required|string|in:Batsman,Bowler,All-Rounder,Wicket-Keeper',
+            'image' => 'nullable|file|image|mimes:jpeg,png,jpg,gif,svg,webp|max:3072',
+            'image_url' => 'nullable|string|max:500',
             'batting_style' => 'nullable|string|max:50',
             'bowling_style' => 'nullable|string|max:50',
             'nationality' => 'nullable|string|max:50',
@@ -385,12 +387,21 @@ class AuctionController extends Controller
             'economy_rate' => 'nullable|numeric|min:0',
         ]);
 
+        $imageUrl = null;
+        if ($request->hasFile('image')) {
+            $stored = $request->file('image')->store('player-images', 'public');
+            $imageUrl = '/storage/' . $stored;
+        } elseif (!empty($validated['image_url'])) {
+            $imageUrl = $validated['image_url'];
+        }
+
         $maxStageOrder = Player::max('stage_order') ?? 0;
 
         Player::create([
             'category_id' => $validated['category_id'],
             'name' => $validated['name'],
             'role' => $validated['role'],
+            'image_url' => $imageUrl,
             'batting_style' => $validated['batting_style'] ?? 'Right-hand bat',
             'bowling_style' => $validated['bowling_style'] ?? null,
             'nationality' => $validated['nationality'] ?? 'Bangladesh',
@@ -439,6 +450,8 @@ class AuctionController extends Controller
             'name' => 'required|string|max:100',
             'category_id' => 'required|integer|exists:categories,id',
             'role' => 'required|string|in:Batsman,Bowler,All-Rounder,Wicket-Keeper',
+            'image' => 'nullable|file|image|mimes:jpeg,png,jpg,gif,svg,webp|max:3072',
+            'image_url' => 'nullable|string|max:500',
             'batting_style' => 'nullable|string|max:50',
             'bowling_style' => 'nullable|string|max:50',
             'nationality' => 'nullable|string|max:50',
@@ -455,7 +468,7 @@ class AuctionController extends Controller
             return back()->withErrors(['category_id' => 'Cannot change the category of a player that is already sold.']);
         }
 
-        $player->update([
+        $playerData = [
             'category_id' => $validated['category_id'],
             'name' => $validated['name'],
             'role' => $validated['role'],
@@ -469,7 +482,16 @@ class AuctionController extends Controller
             'strike_rate' => $validated['strike_rate'] ?? 0,
             'wickets' => $validated['wickets'] ?? 0,
             'economy_rate' => $validated['economy_rate'] ?? 0,
-        ]);
+        ];
+
+        if ($request->hasFile('image')) {
+            $stored = $request->file('image')->store('player-images', 'public');
+            $playerData['image_url'] = '/storage/' . $stored;
+        } elseif ($request->has('image_url')) {
+            $playerData['image_url'] = $validated['image_url'] ?: null;
+        }
+
+        $player->update($playerData);
 
         return back()->with('success', "Player '{$player->name}' updated successfully!");
     }

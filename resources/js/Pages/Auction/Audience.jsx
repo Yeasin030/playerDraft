@@ -392,28 +392,41 @@ export default function AudienceScreen({ auction }) {
                                     </span>
                                 </div>
 
-                                <div>
-                                    <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest">
-                                        Jersey #{currentPlayer.jersey_number || '00'} • {currentPlayer.nationality}
-                                    </div>
-                                    <h1 className="text-4xl sm:text-6xl font-black font-mono tracking-tight text-white mt-1">
-                                        {currentPlayer.name}
-                                    </h1>
-                                    <div className="flex items-center space-x-3 mt-3">
-                                        <span className="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-700 font-mono text-sm font-semibold text-zinc-200">
-                                            {currentPlayer.role}
-                                        </span>
-                                        <span className="text-sm font-mono text-zinc-400">
-                                            {currentPlayer.batting_style}
-                                        </span>
-                                        {currentPlayer.bowling_style && (
-                                            <>
-                                                <span className="text-zinc-700">•</span>
-                                                <span className="text-sm font-mono text-zinc-400">
-                                                    {currentPlayer.bowling_style}
-                                                </span>
-                                            </>
-                                        )}
+                                <div className="flex items-start space-x-6">
+                                    {currentPlayer.image_url ? (
+                                        <img 
+                                            src={currentPlayer.image_url} 
+                                            alt={currentPlayer.name} 
+                                            className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl object-cover bg-zinc-900 border-2 border-zinc-700 shadow-2xl flex-shrink-0"
+                                        />
+                                    ) : (
+                                        <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl bg-zinc-900 border-2 border-zinc-800 flex items-center justify-center font-mono font-black text-3xl sm:text-4xl text-zinc-600 shadow-inner flex-shrink-0">
+                                            {currentPlayer.name.substring(0, 2).toUpperCase()}
+                                        </div>
+                                    )}
+                                    <div className="flex-1 min-w-0">
+                                        <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest">
+                                            Jersey #{currentPlayer.jersey_number || '00'} • {currentPlayer.nationality}
+                                        </div>
+                                        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black font-mono tracking-tight text-white mt-1 truncate">
+                                            {currentPlayer.name}
+                                        </h1>
+                                        <div className="flex items-center space-x-3 mt-3">
+                                            <span className="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-700 font-mono text-sm font-semibold text-zinc-200">
+                                                {currentPlayer.role}
+                                            </span>
+                                            <span className="text-sm font-mono text-zinc-400">
+                                                {currentPlayer.batting_style}
+                                            </span>
+                                            {currentPlayer.bowling_style && (
+                                                <>
+                                                    <span className="text-zinc-700">•</span>
+                                                    <span className="text-sm font-mono text-zinc-400">
+                                                        {currentPlayer.bowling_style}
+                                                    </span>
+                                                </>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             </div>

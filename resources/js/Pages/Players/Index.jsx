@@ -17,7 +17,10 @@ import {
     Trash2,
     X,
     Sparkles,
-    AlertCircle
+    AlertCircle,
+    Upload,
+    Image as ImageIcon,
+    Link as LinkIcon
 } from 'lucide-react';
 
 export default function PlayersIndex({ players, categories, auth_user }) {
@@ -35,6 +38,9 @@ export default function PlayersIndex({ players, categories, auth_user }) {
         name: '',
         category_id: categories[0]?.id || '',
         role: 'All-Rounder',
+        image_url: '',
+        image_file: null,
+        image_preview: '',
         batting_style: 'Right-hand bat',
         bowling_style: 'Right-arm medium-fast',
         nationality: 'Bangladesh',
@@ -66,6 +72,9 @@ export default function PlayersIndex({ players, categories, auth_user }) {
             name: '',
             category_id: categories[0]?.id || '',
             role: 'All-Rounder',
+            image_url: '',
+            image_file: null,
+            image_preview: '',
             batting_style: 'Right-hand bat',
             bowling_style: 'Right-arm medium-fast',
             nationality: 'Bangladesh',
@@ -88,6 +97,9 @@ export default function PlayersIndex({ players, categories, auth_user }) {
             name: player.name || '',
             category_id: player.category_id || categories[0]?.id || '',
             role: player.role || 'All-Rounder',
+            image_url: player.image_url || '',
+            image_file: null,
+            image_preview: player.image_url || '',
             batting_style: player.batting_style || 'Right-hand bat',
             bowling_style: player.bowling_style || '',
             nationality: player.nationality || 'Bangladesh',
@@ -100,6 +112,26 @@ export default function PlayersIndex({ players, categories, auth_user }) {
             economy_rate: player.economy_rate ?? '',
         });
         setModalOpen(true);
+    };
+
+    const handleFileChange = (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setFormData((prev) => ({
+                ...prev,
+                image_file: file,
+                image_preview: URL.createObjectURL(file),
+            }));
+        }
+    };
+
+    const handleClearImage = () => {
+        setFormData((prev) => ({
+            ...prev,
+            image_file: null,
+            image_url: '',
+            image_preview: '',
+        }));
     };
 
     // Stage Action
@@ -128,8 +160,33 @@ export default function PlayersIndex({ players, categories, auth_user }) {
         setSubmitting(true);
         setFormErrors({});
 
+        const payload = new FormData();
+        payload.append('name', formData.name);
+        payload.append('category_id', formData.category_id);
+        payload.append('role', formData.role);
+        payload.append('batting_style', formData.batting_style || '');
+        payload.append('bowling_style', formData.bowling_style || '');
+        payload.append('nationality', formData.nationality || 'Bangladesh');
+        if (formData.jersey_number !== '') payload.append('jersey_number', formData.jersey_number);
+        if (formData.matches_played !== '') payload.append('matches_played', formData.matches_played);
+        if (formData.runs !== '') payload.append('runs', formData.runs);
+        if (formData.batting_average !== '') payload.append('batting_average', formData.batting_average);
+        if (formData.strike_rate !== '') payload.append('strike_rate', formData.strike_rate);
+        if (formData.wickets !== '') payload.append('wickets', formData.wickets);
+        if (formData.economy_rate !== '') payload.append('economy_rate', formData.economy_rate);
+
+        if (formData.image_file) {
+            payload.append('image', formData.image_file);
+        } else if (formData.image_url) {
+            payload.append('image_url', formData.image_url);
+        } else {
+            payload.append('image_url', '');
+        }
+
         if (editingPlayer) {
-            router.put(route('players.update', editingPlayer.id), formData, {
+            payload.append('_method', 'PUT');
+            router.post(route('players.update', editingPlayer.id), payload, {
+                forceFormData: true,
                 preserveScroll: true,
                 onSuccess: () => {
                     setSubmitting(false);
@@ -142,7 +199,8 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                 },
             });
         } else {
-            router.post(route('players.store'), formData, {
+            router.post(route('players.store'), payload, {
+                forceFormData: true,
                 preserveScroll: true,
                 onSuccess: () => {
                     setSubmitting(false);
@@ -330,19 +388,33 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                         </div>
                                     </div>
 
-                                    {/* Player Name & Role */}
-                                    <div>
-                                        <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
-                                            #{player.jersey_number || '00'} • {player.nationality}
-                                        </div>
-                                        <h3 className="font-extrabold font-mono text-lg text-white mt-0.5">
-                                            {player.name}
-                                        </h3>
-                                        <div className="flex items-center space-x-2 text-xs font-mono text-zinc-400 mt-1">
-                                            <span className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 text-[10px]">
-                                                {player.role}
-                                            </span>
-                                            <span>{player.batting_style}</span>
+                                    {/* Player Name & Role with Photo */}
+                                    <div className="flex items-start space-x-3.5">
+                                        {player.image_url ? (
+                                            <img 
+                                                src={player.image_url} 
+                                                alt={player.name} 
+                                                className="w-12 h-12 rounded-xl object-cover bg-zinc-900 border border-zinc-800 shadow flex-shrink-0"
+                                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                            />
+                                        ) : (
+                                            <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center font-mono font-bold text-xs text-zinc-500 shadow-inner flex-shrink-0">
+                                                {player.name.substring(0, 2).toUpperCase()}
+                                            </div>
+                                        )}
+                                        <div className="flex-1 min-w-0">
+                                            <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+                                                #{player.jersey_number || '00'} • {player.nationality}
+                                            </div>
+                                            <h3 className="font-extrabold font-mono text-lg text-white mt-0.5 truncate">
+                                                {player.name}
+                                            </h3>
+                                            <div className="flex items-center space-x-2 text-xs font-mono text-zinc-400 mt-1">
+                                                <span className="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 text-[10px]">
+                                                    {player.role}
+                                                </span>
+                                                <span className="truncate">{player.batting_style}</span>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -493,6 +565,74 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                         <option value="Bowler">Bowler</option>
                                         <option value="Wicket-Keeper">Wicket-Keeper</option>
                                     </select>
+                                </div>
+                            </div>
+
+                            {/* Player Profile Photo Upload */}
+                            <div className="p-3.5 bg-zinc-900/60 rounded-xl border border-zinc-800 space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <label className="text-xs font-mono uppercase tracking-wider text-zinc-300 font-bold flex items-center space-x-1.5">
+                                        <ImageIcon className="w-3.5 h-3.5 text-zinc-400" />
+                                        <span>Player Profile Photo</span>
+                                    </label>
+                                    {formData.image_preview && (
+                                        <button
+                                            type="button"
+                                            onClick={handleClearImage}
+                                            className="text-[11px] font-mono text-rose-400 hover:text-rose-300 transition-colors"
+                                        >
+                                            Remove Photo
+                                        </button>
+                                    )}
+                                </div>
+
+                                <div className="flex items-center space-x-4">
+                                    {/* Photo Preview Box */}
+                                    <div className="w-16 h-16 rounded-xl border border-zinc-700 bg-zinc-950 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-inner">
+                                        {formData.image_preview ? (
+                                            <img 
+                                                src={formData.image_preview} 
+                                                alt="Player Preview" 
+                                                className="w-full h-full object-cover"
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full bg-zinc-900 flex items-center justify-center font-mono font-bold text-xs text-zinc-500">
+                                                {formData.name ? formData.name.substring(0, 2).toUpperCase() : 'PIC'}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Upload Button & URL Input */}
+                                    <div className="flex-1 space-y-2">
+                                        <div className="flex items-center space-x-2">
+                                            <label className="cursor-pointer px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-mono text-white flex items-center space-x-1.5 border border-zinc-750 transition-colors">
+                                                <Upload className="w-3.5 h-3.5 text-zinc-300" />
+                                                <span>Upload Photo (JPG/PNG/WebP)</span>
+                                                <input 
+                                                    type="file" 
+                                                    accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif" 
+                                                    onChange={handleFileChange} 
+                                                    className="hidden" 
+                                                />
+                                            </label>
+                                        </div>
+
+                                        <div className="flex items-center space-x-1.5">
+                                            <LinkIcon className="w-3.5 h-3.5 text-zinc-500 flex-shrink-0" />
+                                            <input 
+                                                type="text"
+                                                placeholder="Or paste photo image URL (https://... or /storage/...)"
+                                                value={formData.image_url}
+                                                onChange={(e) => setFormData((prev) => ({ 
+                                                    ...prev, 
+                                                    image_url: e.target.value, 
+                                                    image_file: null,
+                                                    image_preview: e.target.value 
+                                                }))}
+                                                className="w-full bg-zinc-950 border border-zinc-800 rounded px-2.5 py-1 text-[11px] font-mono text-zinc-300 placeholder-zinc-600 focus:border-zinc-500 focus:ring-0"
+                                            />
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 

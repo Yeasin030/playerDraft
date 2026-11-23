@@ -368,28 +368,41 @@ export default function AuctionIndex({ auction }) {
                                 <div className="p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
                                     {/* Player Info Card */}
                                     <div className="md:col-span-7 space-y-4">
-                                        <div>
-                                            <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest">
-                                                Player #{currentPlayer.jersey_number || '00'} • {currentPlayer.nationality}
-                                            </div>
-                                            <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-1 font-mono">
-                                                {currentPlayer.name}
-                                            </h1>
-                                            <div className="flex items-center space-x-2 mt-2">
-                                                <span className="px-2.5 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-200">
-                                                    {currentPlayer.role}
-                                                </span>
-                                                <span className="text-xs text-zinc-400 font-mono">
-                                                    {currentPlayer.batting_style}
-                                                </span>
-                                                {currentPlayer.bowling_style && (
-                                                    <>
-                                                        <span className="text-zinc-600">•</span>
-                                                        <span className="text-xs text-zinc-400 font-mono">
-                                                            {currentPlayer.bowling_style}
-                                                        </span>
-                                                    </>
-                                                )}
+                                        <div className="flex items-start space-x-4">
+                                            {currentPlayer.image_url ? (
+                                                <img 
+                                                    src={currentPlayer.image_url} 
+                                                    alt={currentPlayer.name} 
+                                                    className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover bg-zinc-900 border-2 border-zinc-700 shadow-xl flex-shrink-0"
+                                                />
+                                            ) : (
+                                                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-zinc-900 border-2 border-zinc-800 flex items-center justify-center font-mono font-black text-2xl text-zinc-500 shadow-inner flex-shrink-0">
+                                                    {currentPlayer.name.substring(0, 2).toUpperCase()}
+                                                </div>
+                                            )}
+                                            <div className="flex-1 min-w-0">
+                                                <div className="text-xs font-mono text-zinc-500 uppercase tracking-widest">
+                                                    Player #{currentPlayer.jersey_number || '00'} • {currentPlayer.nationality}
+                                                </div>
+                                                <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-1 font-mono truncate">
+                                                    {currentPlayer.name}
+                                                </h1>
+                                                <div className="flex items-center space-x-2 mt-2">
+                                                    <span className="px-2.5 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-200">
+                                                        {currentPlayer.role}
+                                                    </span>
+                                                    <span className="text-xs text-zinc-400 font-mono">
+                                                        {currentPlayer.batting_style}
+                                                    </span>
+                                                    {currentPlayer.bowling_style && (
+                                                        <>
+                                                            <span className="text-zinc-600">•</span>
+                                                            <span className="text-xs text-zinc-400 font-mono">
+                                                                {currentPlayer.bowling_style}
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
 

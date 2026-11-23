@@ -381,6 +381,52 @@ class AuctionBiddingTest extends TestCase
     }
 
     /**
+     * Test Admin can create and update a player with image upload and URL.
+     */
+    public function test_admin_can_add_and_update_player_with_image_upload(): void
+    {
+        Storage::fake('public');
+
+        $imageFile = UploadedFile::fake()->image('superstar.jpg', 300, 300);
+
+        // 1. Create with uploaded file
+        $response = $this->actingAs($this->admin)->post('/players', [
+            'name' => 'Photo Star',
+            'category_id' => $this->categories['A']->id,
+            'role' => 'Batsman',
+            'image' => $imageFile,
+        ]);
+
+        $response->assertRedirect();
+        $player = Player::where('name', 'Photo Star')->first();
+        $this->assertNotNull($player);
+        $this->assertNotNull($player->image_url);
+        $this->assertStringStartsWith('/storage/player-images/', $player->image_url);
+
+        $relativePath = str_replace('/storage/', '', $player->image_url);
+        Storage::disk('public')->assertExists($relativePath);
+
+        // 2. Update with new image file
+        $newFile = UploadedFile::fake()->image('superstar_new.png', 300, 300);
+        $responseUpdate = $this->actingAs($this->admin)->post("/players/{$player->id}", [
+            '_method' => 'PUT',
+            'name' => 'Photo Star Updated',
+            'category_id' => $this->categories['A']->id,
+            'role' => 'All-Rounder',
+            'image' => $newFile,
+        ]);
+
+        $responseUpdate->assertRedirect();
+        $player->refresh();
+        $this->assertEquals('Photo Star Updated', $player->name);
+        $this->assertEquals('All-Rounder', $player->role);
+        $this->assertStringStartsWith('/storage/player-images/', $player->image_url);
+
+        $newRelativePath = str_replace('/storage/', '', $player->image_url);
+        Storage::disk('public')->assertExists($newRelativePath);
+    }
+
+    /**
      * Test Admin can create a new team with dedicated manager.
      */
     public function test_admin_can_create_team(): void
