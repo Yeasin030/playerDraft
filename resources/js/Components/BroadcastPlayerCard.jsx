@@ -1,10 +1,10 @@
 import React from 'react';
-import { Flame, CheckCircle2, Trophy } from 'lucide-react';
+import { Flame, CheckCircle2, Trophy, Clock, Sparkles } from 'lucide-react';
 
 /**
  * Professional Cricket Auction Broadcast Player Card
- * Styled directly after the official Star Sports / IPL Auction TV graphic,
- * infused with an elite Royal Purple & Electric Violet theme.
+ * Replicating official Star Sports / IPL Auction TV Graphic
+ * in an elite Royal Purple & Electric Violet esports aesthetic.
  */
 export default function BroadcastPlayerCard({ 
     player, 
@@ -14,6 +14,7 @@ export default function BroadcastPlayerCard({
     if (!player) return null;
 
     const isSold = player.status === 'SOLD';
+    const isLeading = Boolean(player.current_highest_bidder);
     const leadingTeam = player.current_highest_bidder || (isSold ? player.sold_to_team : null);
     
     const displayAmount = player.current_bid 
@@ -25,11 +26,11 @@ export default function BroadcastPlayerCard({
     const isProjector = variant === 'projector';
 
     return (
-        <div className={`relative w-full rounded-2xl overflow-hidden shadow-[0_15px_50px_rgba(88,28,135,0.35)] border border-purple-500/30 transition-all duration-300 ${
+        <div className={`relative w-full rounded-2xl overflow-hidden shadow-[0_15px_50px_rgba(88,28,135,0.4)] border border-purple-500/40 transition-all duration-300 ${
             isProjector ? 'max-w-5xl mx-auto' : 'w-full'
         }`}>
-            {/* CARD CONTAINER (Split 2-Panel Layout) */}
-            <div className="relative bg-gradient-to-br from-white via-purple-50/40 to-indigo-50/60 text-slate-900 flex flex-col md:flex-row items-stretch min-h-[380px] md:min-h-[420px] overflow-hidden">
+            {/* Split 2-Panel Card Container */}
+            <div className="relative bg-gradient-to-br from-[#ffffff] via-[#fcfaff] to-[#f5f0ff] text-slate-900 flex flex-col md:flex-row items-stretch min-h-[380px] md:min-h-[420px] overflow-hidden">
                 
                 {/* ======================================================== */}
                 {/* 1. LEFT PANEL: DATA, BID RIBBON, NAME, STATS & TEAM */}
@@ -62,7 +63,7 @@ export default function BroadcastPlayerCard({
                     <div className="flex items-start justify-between relative z-10">
                         <div className="flex items-center space-x-3">
                             {/* Iconic Cricketer Batsman Silhouette Crest */}
-                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-600 via-fuchsia-600 to-indigo-800 p-2 shadow-md flex items-center justify-center flex-shrink-0 border border-purple-400/30">
+                            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-600 via-fuchsia-600 to-indigo-800 p-2 shadow-md flex items-center justify-center flex-shrink-0 border border-purple-400/40">
                                 <svg viewBox="0 0 24 24" fill="white" className="w-8 h-8 drop-shadow">
                                     <circle cx="12" cy="4" r="2" />
                                     <path d="M15 8l-3 4-2-2-4 4 1.5 1.5L10 13l2 2 4-6z" />
@@ -72,7 +73,7 @@ export default function BroadcastPlayerCard({
 
                             {/* Tournament & Year */}
                             <div>
-                                <div className="text-[10px] font-mono uppercase tracking-widest text-purple-800 font-extrabold leading-none">
+                                <div className="text-[10px] font-mono uppercase tracking-widest text-purple-900 font-extrabold leading-none">
                                     PREMIER DRAFT
                                 </div>
                                 <div className="text-xl font-black font-mono tracking-tighter text-purple-950 leading-tight">
@@ -90,10 +91,10 @@ export default function BroadcastPlayerCard({
 
                         {/* Category & Base Price Badge */}
                         <div className="text-right">
-                            <span className="inline-block px-3 py-1 rounded-md bg-gradient-to-r from-purple-900 to-indigo-950 text-purple-100 font-mono text-[11px] font-black tracking-wider uppercase shadow border border-purple-700/50">
+                            <span className="inline-block px-3 py-1 rounded-md bg-gradient-to-r from-purple-900 via-purple-950 to-indigo-950 text-purple-100 font-mono text-[11px] font-black tracking-wider uppercase shadow border border-purple-700/50">
                                 CATEGORY {player.category_code || player.category?.code}
                             </span>
-                            <div className="text-[11px] font-mono text-purple-900/70 font-bold mt-1">
+                            <div className="text-[11px] font-mono text-purple-950/80 font-bold mt-1">
                                 BASE: <span className="text-purple-950 font-black">{player.base_price || player.category?.base_price} TK</span>
                             </div>
                         </div>
@@ -104,7 +105,7 @@ export default function BroadcastPlayerCard({
                     {/* ======================================================== */}
                     <div className="my-4 relative z-10">
                         <div 
-                            className="relative inline-block py-2.5 px-6 sm:px-8 bg-gradient-to-r from-[#4c1d95] via-[#6d28d9] to-[#3b0764] text-white shadow-xl"
+                            className="relative inline-block py-2.5 px-6 sm:px-8 bg-gradient-to-r from-[#4c1d95] via-[#6d28d9] to-[#3b0764] text-white shadow-2xl rounded-r-lg"
                             style={{
                                 clipPath: 'polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%)',
                                 paddingRight: '3rem'
@@ -123,12 +124,23 @@ export default function BroadcastPlayerCard({
                             </div>
                             
                             {/* Bid State Label */}
-                            <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-fuchsia-200 font-extrabold mt-0.5">
-                                {isSold 
-                                    ? '★ SOLD HAMMER PRICE' 
-                                    : player.current_bid 
-                                    ? '● CURRENT HIGHEST BID' 
-                                    : '○ OPENING BID WAITING'}
+                            <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-widest text-fuchsia-200 font-extrabold mt-0.5 flex items-center space-x-1.5">
+                                {isSold ? (
+                                    <>
+                                        <Sparkles className="w-3 h-3 text-emerald-300" />
+                                        <span>★ SOLD HAMMER PRICE</span>
+                                    </>
+                                ) : player.current_bid ? (
+                                    <>
+                                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block" />
+                                        <span>● CURRENT HIGHEST BID</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <span className="w-2 h-2 rounded-full bg-purple-300 inline-block" />
+                                        <span>○ OPENING CALL • AWAITING BIDS</span>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -142,20 +154,20 @@ export default function BroadcastPlayerCard({
                             <span className="px-2 py-0.5 rounded bg-purple-100 border border-purple-300 font-mono text-[10px] font-extrabold text-purple-900 uppercase">
                                 #{player.jersey_number || '00'} • {player.role}
                             </span>
-                            <span className="text-purple-900/60 font-mono text-[11px] font-semibold">
+                            <span className="text-purple-900/70 font-mono text-[11px] font-semibold">
                                 {player.batting_style} {player.bowling_style ? `• ${player.bowling_style}` : ''}
                             </span>
                         </div>
 
-                        {/* Player Full Name (Big Bold Italicized Condensed font, directly matching reference image) */}
+                        {/* Player Full Name (Bold Italic Condensed font, directly matching reference image) */}
                         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black italic tracking-tighter text-slate-900 uppercase font-sans leading-none drop-shadow-sm pt-1">
                             {player.name}
                         </h1>
 
-                        {/* Solid Accent Line directly beneath Name, matching reference */}
+                        {/* Solid Accent Line directly beneath Name */}
                         <div className="h-1.5 w-full bg-gradient-to-r from-purple-700 via-fuchsia-600 to-indigo-800 rounded-full mt-2" />
 
-                        {/* Country / Nationality with wide tracking, matching reference */}
+                        {/* Country / Nationality with wide tracking */}
                         <div className="text-xs sm:text-sm font-black font-sans tracking-[0.25em] text-slate-800 uppercase pt-1">
                             {player.nationality || 'BANGLADESH'}
                         </div>
@@ -248,9 +260,9 @@ export default function BroadcastPlayerCard({
                             {/* Next Minimum Bid Pill */}
                             {!isSold && player.next_bid_amount && (
                                 <div className="text-right font-mono pr-8 hidden sm:block">
-                                    <span className="text-[10px] uppercase text-purple-300 block font-bold">NEXT BID</span>
+                                    <span className="text-[10px] uppercase text-purple-300 block font-bold">NEXT MIN BID</span>
                                     <span className="text-sm font-extrabold text-white">
-                                        +{player.current_bid ? '50' : '0'} ➔ <span className="text-fuchsia-300">{player.next_bid_amount} TK</span>
+                                        +{player.current_bid ? '50' : '0'} ➔ <span className="text-fuchsia-300 font-black">{player.next_bid_amount} TK</span>
                                     </span>
                                 </div>
                             )}
@@ -326,14 +338,15 @@ export default function BroadcastPlayerCard({
                     {/* Timer Clock Float (If provided) */}
                     {timerSeconds !== null && (
                         <div className="absolute top-4 left-6 z-30">
-                            <div className={`px-3 py-1 rounded-full font-mono font-black text-xs shadow-lg border backdrop-blur-sm ${
+                            <div className={`px-3 py-1.5 rounded-full font-mono font-black text-xs shadow-xl border backdrop-blur-md flex items-center space-x-1.5 ${
                                 timerSeconds <= 5 
-                                    ? 'bg-rose-950/90 border-rose-500 text-rose-300 animate-pulse' 
+                                    ? 'bg-rose-950/95 border-rose-500 text-rose-300 animate-pulse shadow-[0_0_15px_#f43f5e]' 
                                     : timerSeconds <= 10 
-                                    ? 'bg-amber-950/90 border-amber-500 text-amber-300' 
-                                    : 'bg-[#180833]/90 border-purple-500 text-purple-200'
+                                    ? 'bg-amber-950/95 border-amber-500 text-amber-300 shadow-[0_0_15px_#f59e0b]' 
+                                    : 'bg-[#180833]/95 border-purple-500 text-purple-200'
                             }`}>
-                                ⏱ {timerSeconds}s
+                                <Clock className="w-3.5 h-3.5" />
+                                <span>{timerSeconds}s</span>
                             </div>
                         </div>
                     )}
