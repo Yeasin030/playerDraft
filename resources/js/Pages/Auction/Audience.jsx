@@ -241,18 +241,18 @@ export default function AudienceScreen({ auction = {}, categories: propCategorie
             {/* Subtle background navy ambient glow */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(14,165,233,0.12),transparent)] pointer-events-none z-0" />
 
-            <Head title="Audience Big-Screen Live Broadcast - PlayerDraft" />
+            <Head title="Audience Big-Screen Live Broadcast - Ambagna Premier League" />
 
             {/* BROADCAST TOP CONTROL STRIP */}
             <header className="bg-[#050e24]/95 border-b border-blue-900/60 px-6 py-3 flex items-center justify-between z-40 relative">
                 <div className="flex items-center space-x-6">
                     <div className="flex items-center space-x-3">
-                        <div className="w-9 h-9 rounded-lg bg-[#091533] border border-blue-700/60 text-sky-400 font-mono font-black text-lg flex items-center justify-center tracking-tighter shadow-sm">
-                            PD
+                        <div className="h-9 px-2.5 rounded-lg bg-[#091533] border border-blue-700/60 text-sky-400 font-mono font-black text-base flex items-center justify-center tracking-tight shadow-sm">
+                            APL
                         </div>
                         <div>
                             <div className="font-mono font-extrabold text-xl tracking-tight text-white flex items-center space-x-2">
-                                <span>PLAYER DRAFT</span>
+                                <span>AMBAGNA PREMIER LEAGUE</span>
                                 <span className="text-sky-500">/</span>
                                 <span className="text-xs font-bold uppercase tracking-widest text-cyan-400 bg-cyan-950/80 border border-cyan-500/40 px-2 py-0.5 rounded">
                                     STADIUM FEED
@@ -260,7 +260,7 @@ export default function AudienceScreen({ auction = {}, categories: propCategorie
                             </div>
                             <div className="text-[11px] font-mono text-sky-300/70 flex items-center space-x-2">
                                 <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-                                <span>LIVE BROADCAST • 6 TEAMS • 54 PLAYERS</span>
+                                <span>&copy; BY ROKON MAHMUD • 6 TEAMS • 54 PLAYERS</span>
                             </div>
                         </div>
                     </div>

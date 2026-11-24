@@ -219,7 +219,7 @@ export default function PlayersIndex({ players, categories, auth_user }) {
             {/* Subtle background navy ambient glow */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(14,165,233,0.12),transparent)] pointer-events-none z-0" />
 
-            <Head title="Player Catalog & Management - PlayerDraft" />
+            <Head title="Player Catalog & Management - Ambagna Premier League" />
             <Navbar />
 
             <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 relative z-10">

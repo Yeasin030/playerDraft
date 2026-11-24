@@ -46,17 +46,17 @@ export default function Navbar({ wsConnected = true }) {
                     {/* Brand / Logo */}
                     <div className="flex items-center space-x-6">
                         <Link href="/" className="flex items-center space-x-3 group">
-                            <div className="w-8 h-8 rounded bg-[#091533] border border-blue-700/60 flex items-center justify-center font-mono font-black text-sky-400 text-base tracking-tighter group-hover:border-cyan-400 shadow-sm transition-colors">
-                                PD
+                            <div className="h-8 px-2 rounded bg-[#091533] border border-blue-700/60 flex items-center justify-center font-mono font-black text-sky-400 text-sm tracking-tight group-hover:border-cyan-400 shadow-sm transition-colors">
+                                APL
                             </div>
                             <div>
-                                <span className="font-extrabold tracking-tight text-lg text-white font-mono">
-                                    PLAYER<span className="text-sky-400">DRAFT</span>
+                                <span className="font-extrabold tracking-tight text-base sm:text-lg text-white font-mono leading-none">
+                                    Ambagna <span className="text-sky-400">Premier League</span>
                                 </span>
-                                <div className="flex items-center space-x-1.5 -mt-1">
+                                <div className="flex items-center space-x-1.5 mt-0.5">
                                     <span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                                    <span className="text-[10px] uppercase font-mono tracking-widest text-sky-300/80">
-                                        LIVE BROADCAST
+                                    <span className="text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-sky-300/80 font-bold">
+                                        &copy; BY ROKON MAHMUD
                                     </span>
                                 </div>
                             </div>

@@ -74,10 +74,10 @@ export default function BroadcastPlayerCard({
                             {/* Tournament & Year */}
                             <div>
                                 <div className="text-[10px] font-mono uppercase tracking-widest text-blue-900 font-extrabold leading-none">
-                                    PREMIER DRAFT
+                                    AMBAGNA PREMIER LEAGUE
                                 </div>
                                 <div className="text-xl font-black font-mono tracking-tighter text-slate-950 leading-tight">
-                                    2025
+                                    APL 2025
                                 </div>
                             </div>
 
@@ -327,7 +327,7 @@ export default function BroadcastPlayerCard({
                         <div className="px-3 py-1.5 rounded-lg bg-[#050e24]/90 border border-sky-500/50 shadow-[0_0_15px_rgba(56,189,248,0.3)] flex items-center space-x-1.5 backdrop-blur-sm">
                             <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping inline-block shadow-[0_0_8px_#22d3ee]" />
                             <span className="font-mono font-black text-[10px] tracking-widest text-white uppercase">
-                                CRICKET DRAFT
+                                APL AUCTION
                             </span>
                             <span className="text-[10px] font-black text-cyan-400">
                                 LIVE

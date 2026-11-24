@@ -343,7 +343,7 @@ export default function AuctionIndex({
             {/* Subtle background navy ambient glow */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(14,165,233,0.12),transparent)] pointer-events-none z-0" />
 
-            <Head title="Live Cricket Auction Arena - PlayerDraft" />
+            <Head title="Live Cricket Auction Arena - Ambagna Premier League" />
 
             {/* Top Navigation */}
             <Navbar />
@@ -410,10 +410,9 @@ export default function AuctionIndex({
                         return (
                             <div
                                 key={cat.id}
-                                className={`flex-1 px-3 py-1.5 rounded-xl border transition-all text-center ${
-                                    isActive
-                                        ? 'bg-gradient-to-br from-blue-900/80 to-indigo-950/90 border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.35)] ring-1 ring-cyan-400'
-                                        : isDone
+                                className={`flex-1 px-3 py-1.5 rounded-xl border transition-all text-center ${isActive
+                                    ? 'bg-gradient-to-br from-blue-900/80 to-indigo-950/90 border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.35)] ring-1 ring-cyan-400'
+                                    : isDone
                                         ? 'bg-[#061026]/50 border-blue-950 text-sky-400/40'
                                         : 'bg-[#071433]/70 border-blue-900/40 text-sky-200/70 hover:border-sky-500/60'
                                     }`}
@@ -548,11 +547,10 @@ export default function AuctionIndex({
                                     recentBids.map((b, idx) => (
                                         <div
                                             key={b.id}
-                                            className={`flex items-center justify-between p-3 rounded-xl border text-xs font-mono transition-all ${
-                                                idx === 0 
-                                                    ? 'bg-gradient-to-r from-blue-950/90 to-[#0c2452] border-cyan-400 ring-1 ring-cyan-400/40 shadow-md' 
-                                                    : 'bg-[#040e24]/70 border-blue-900/40'
-                                            }`}
+                                            className={`flex items-center justify-between p-3 rounded-xl border text-xs font-mono transition-all ${idx === 0
+                                                ? 'bg-gradient-to-r from-blue-950/90 to-[#0c2452] border-cyan-400 ring-1 ring-cyan-400/40 shadow-md'
+                                                : 'bg-[#040e24]/70 border-blue-900/40'
+                                                }`}
                                         >
                                             <div className="flex items-center space-x-3">
                                                 {idx === 0 ? (
@@ -688,11 +686,10 @@ export default function AuctionIndex({
                                                 <div
                                                     key={c.id}
                                                     title={`Category ${c.code}: ${hasCat ? 'Acquired ✅' : 'Open'}`}
-                                                    className={`py-1.5 text-center rounded-lg text-[10px] font-mono font-black border transition-all ${
-                                                        hasCat 
-                                                            ? 'bg-emerald-950/90 border-emerald-500/70 text-emerald-300' 
-                                                            : isCurrentCat 
-                                                            ? 'bg-blue-900 border-cyan-400 text-white shadow-[0_0_10px_#38bdf8] animate-pulse' 
+                                                    className={`py-1.5 text-center rounded-lg text-[10px] font-mono font-black border transition-all ${hasCat
+                                                        ? 'bg-emerald-950/90 border-emerald-500/70 text-emerald-300'
+                                                        : isCurrentCat
+                                                            ? 'bg-blue-900 border-cyan-400 text-white shadow-[0_0_10px_#38bdf8] animate-pulse'
                                                             : 'bg-[#030717] border-blue-950 text-slate-600'
                                                         }`}
                                                 >
@@ -722,11 +719,10 @@ export default function AuctionIndex({
                                         <button
                                             onClick={() => handlePlaceBid()}
                                             disabled={!canBid || isBidding}
-                                            className={`w-full py-4 px-6 rounded-2xl font-mono font-black text-lg sm:text-xl uppercase tracking-wider transition-all transform flex flex-col items-center justify-center shadow-2xl relative overflow-hidden ${
-                                                canBid && !isBidding
-                                                    ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:via-indigo-500 hover:to-cyan-400 text-white active:scale-[0.98] ring-4 ring-cyan-500/30 shadow-[0_0_35px_rgba(14,165,233,0.5)] cursor-pointer'
-                                                    : 'bg-blue-950/40 border border-blue-900/50 text-slate-500/50 cursor-not-allowed'
-                                            }`}
+                                            className={`w-full py-4 px-6 rounded-2xl font-mono font-black text-lg sm:text-xl uppercase tracking-wider transition-all transform flex flex-col items-center justify-center shadow-2xl relative overflow-hidden ${canBid && !isBidding
+                                                ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 hover:from-blue-500 hover:via-indigo-500 hover:to-cyan-400 text-white active:scale-[0.98] ring-4 ring-cyan-500/30 shadow-[0_0_35px_rgba(14,165,233,0.5)] cursor-pointer'
+                                                : 'bg-blue-950/40 border border-blue-900/50 text-slate-500/50 cursor-not-allowed'
+                                                }`}
                                         >
                                             <div className="flex items-center space-x-2">
                                                 <Zap className="w-6 h-6 animate-pulse text-amber-300" />
@@ -796,11 +792,10 @@ export default function AuctionIndex({
                                             <button
                                                 onClick={handleSell}
                                                 disabled={!currentPlayer.current_highest_bidder}
-                                                className={`py-3.5 px-4 rounded-xl font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center space-x-2 transition-all ${
-                                                    currentPlayer.current_highest_bidder
-                                                        ? 'bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-lg shadow-emerald-950 ring-2 ring-emerald-500/40 cursor-pointer'
-                                                        : 'bg-blue-950/40 border border-blue-900/50 text-slate-500/50 cursor-not-allowed'
-                                                }`}
+                                                className={`py-3.5 px-4 rounded-xl font-mono font-black text-xs uppercase tracking-wider flex items-center justify-center space-x-2 transition-all ${currentPlayer.current_highest_bidder
+                                                    ? 'bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-lg shadow-emerald-950 ring-2 ring-emerald-500/40 cursor-pointer'
+                                                    : 'bg-blue-950/40 border border-blue-900/50 text-slate-500/50 cursor-not-allowed'
+                                                    }`}
                                             >
                                                 <Award className="w-4 h-4" />
                                                 <span>HAMMER: SOLD</span>
@@ -991,11 +986,10 @@ export default function AuctionIndex({
                                     return (
                                         <div
                                             key={t.id}
-                                            className={`p-3 rounded-xl border transition-all ${
-                                                isLeading 
-                                                    ? 'bg-gradient-to-r from-blue-950/90 to-[#0c2452] border-cyan-400 ring-2 ring-cyan-400/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]' 
-                                                    : 'bg-[#040e24]/70 border-blue-900/40 hover:border-sky-600/40'
-                                            }`}
+                                            className={`p-3 rounded-xl border transition-all ${isLeading
+                                                ? 'bg-gradient-to-r from-blue-950/90 to-[#0c2452] border-cyan-400 ring-2 ring-cyan-400/50 shadow-[0_0_15px_rgba(6,182,212,0.3)]'
+                                                : 'bg-[#040e24]/70 border-blue-900/40 hover:border-sky-600/40'
+                                                }`}
                                         >
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center space-x-2.5">
@@ -1042,11 +1036,10 @@ export default function AuctionIndex({
                                                     return (
                                                         <span
                                                             key={c.id}
-                                                            className={`flex-1 text-center py-0.5 rounded text-[8px] font-mono font-bold ${
-                                                                hasCat 
-                                                                    ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-600/40' 
-                                                                    : 'bg-[#030717] text-slate-600 border border-blue-950'
-                                                            }`}
+                                                            className={`flex-1 text-center py-0.5 rounded text-[8px] font-mono font-bold ${hasCat
+                                                                ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-600/40'
+                                                                : 'bg-[#030717] text-slate-600 border border-blue-950'
+                                                                }`}
                                                         >
                                                             {c.code}
                                                         </span>
@@ -1092,9 +1085,8 @@ export default function AuctionIndex({
                         </div>
 
                         <div className="flex items-center space-x-2 flex-shrink-0">
-                            <div className={`px-2 py-1 rounded-lg font-mono font-black text-xs ${
-                                timerSeconds <= 5 ? 'bg-rose-950 text-rose-300 border border-rose-500' : 'bg-blue-950 text-sky-200 border border-blue-700'
-                            }`}>
+                            <div className={`px-2 py-1 rounded-lg font-mono font-black text-xs ${timerSeconds <= 5 ? 'bg-rose-950 text-rose-300 border border-rose-500' : 'bg-blue-950 text-sky-200 border border-blue-700'
+                                }`}>
                                 ⏱ {timerSeconds}s
                             </div>
 
