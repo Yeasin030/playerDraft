@@ -323,18 +323,16 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
                                             return (
                                                 <div
                                                     key={cat.id}
-                                                    className={`p-2.5 rounded-xl border text-xs font-mono flex items-center justify-between transition-colors ${
-                                                        player
-                                                            ? 'bg-[#08183a]/70 border-emerald-500/30'
-                                                            : 'bg-[#040e24] border-blue-950 text-slate-600'
-                                                    }`}
+                                                    className={`p-2.5 rounded-xl border text-xs font-mono flex items-center justify-between transition-colors ${player
+                                                        ? 'bg-[#08183a]/70 border-emerald-500/30'
+                                                        : 'bg-[#040e24] border-blue-950 text-slate-600'
+                                                        }`}
                                                 >
                                                     <div className="flex items-center space-x-2.5">
-                                                        <span className={`w-6 h-6 rounded flex items-center justify-center text-[10px] font-bold font-mono ${
-                                                            player 
-                                                                ? 'bg-emerald-950 border border-emerald-500/40 text-emerald-300' 
-                                                                : 'bg-[#030717] border border-blue-950 text-slate-600'
-                                                        }`}>
+                                                        <span className={`w-6 h-6 rounded flex items-center justify-center text-[10px] font-bold font-mono ${player
+                                                            ? 'bg-emerald-950 border border-emerald-500/40 text-emerald-300'
+                                                            : 'bg-[#030717] border border-blue-950 text-slate-600'
+                                                            }`}>
                                                             {cat.code}
                                                         </span>
 

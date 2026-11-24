@@ -29,10 +29,10 @@ import {
     Keyboard
 } from 'lucide-react';
 
-export default function AuctionIndex({ 
-    auction = {}, 
-    currentUser: propUser, 
-    categories: propCategories, 
+export default function AuctionIndex({
+    auction = {},
+    currentUser: propUser,
+    categories: propCategories,
     upcomingPlayers: propUpcomingPlayers,
     teams: propTeams,
 }) {

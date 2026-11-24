@@ -246,20 +246,20 @@ export default function AudienceScreen({ auction = {}, categories: propCategorie
             {/* BROADCAST TOP CONTROL STRIP */}
             <header className="bg-[#050e24]/95 border-b border-blue-900/60 px-6 py-3 flex items-center justify-between z-40 relative">
                 <div className="flex items-center space-x-6">
-                    <div className="flex items-center space-x-3">
-                        <div className="h-9 px-2.5 rounded-lg bg-[#091533] border border-blue-700/60 text-sky-400 font-mono font-black text-base flex items-center justify-center tracking-tight shadow-sm">
+                    <div className="flex items-center space-x-3 flex-shrink-0 whitespace-nowrap">
+                        <div className="h-9 px-2.5 rounded-lg bg-[#091533] border border-blue-700/60 text-sky-400 font-mono font-black text-base flex items-center justify-center tracking-tight shadow-sm flex-shrink-0">
                             APL
                         </div>
-                        <div>
-                            <div className="font-mono font-extrabold text-xl tracking-tight text-white flex items-center space-x-2">
+                        <div className="whitespace-nowrap">
+                            <div className="font-mono font-extrabold text-xl tracking-tight text-white flex items-center space-x-2 whitespace-nowrap">
                                 <span>AMBAGNA PREMIER LEAGUE</span>
                                 <span className="text-sky-500">/</span>
                                 <span className="text-xs font-bold uppercase tracking-widest text-cyan-400 bg-cyan-950/80 border border-cyan-500/40 px-2 py-0.5 rounded">
                                     STADIUM FEED
                                 </span>
                             </div>
-                            <div className="text-[11px] font-mono text-sky-300/70 flex items-center space-x-2">
-                                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                            <div className="text-[11px] font-mono text-sky-300/70 flex items-center space-x-2 whitespace-nowrap">
+                                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping flex-shrink-0"></span>
                                 <span>&copy; BY ROKON MAHMUD • 6 TEAMS • 54 PLAYERS</span>
                             </div>
                         </div>

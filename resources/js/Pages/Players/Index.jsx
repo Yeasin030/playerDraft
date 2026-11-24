@@ -336,10 +336,9 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                         return (
                             <div
                                 key={player.id}
-                                className={`rounded-2xl border p-5 flex flex-col justify-between transition-all ${
-                                    isOnStage
-                                        ? 'bg-[#061129] border-cyan-400 shadow-[0_0_25px_rgba(6,182,212,0.3)] ring-2 ring-cyan-400/50'
-                                        : isSold
+                                className={`rounded-2xl border p-5 flex flex-col justify-between transition-all ${isOnStage
+                                    ? 'bg-[#061129] border-cyan-400 shadow-[0_0_25px_rgba(6,182,212,0.3)] ring-2 ring-cyan-400/50'
+                                    : isSold
                                         ? 'bg-[#061129]/80 border-blue-900/40 opacity-90'
                                         : 'bg-[#061129] border-blue-900/50 hover:border-cyan-500/40 shadow-xl'
                                     }`}
@@ -352,15 +351,14 @@ export default function PlayersIndex({ players, categories, auth_user }) {
                                         </span>
 
                                         <div className="flex items-center space-x-2">
-                                            <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase tracking-wider flex items-center space-x-1 ${
-                                                isOnStage 
-                                                    ? 'bg-cyan-950 border border-cyan-500/50 text-cyan-300 animate-pulse'
-                                                    : isSold 
-                                                    ? 'bg-blue-950/80 border border-blue-800 text-sky-200' 
-                                                    : isUnsold 
-                                                    ? 'bg-rose-950/60 border border-rose-800/40 text-rose-400' 
-                                                    : 'bg-[#040e24] text-slate-400 border border-blue-950'
-                                            }`}>
+                                            <span className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase tracking-wider flex items-center space-x-1 ${isOnStage
+                                                ? 'bg-cyan-950 border border-cyan-500/50 text-cyan-300 animate-pulse'
+                                                : isSold
+                                                    ? 'bg-blue-950/80 border border-blue-800 text-sky-200'
+                                                    : isUnsold
+                                                        ? 'bg-rose-950/60 border border-rose-800/40 text-rose-400'
+                                                        : 'bg-[#040e24] text-slate-400 border border-blue-950'
+                                                }`}>
                                                 {isOnStage && <Flame className="w-3 h-3 text-cyan-400" />}
                                                 {isSold && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
                                                 {isUnsold && <XCircle className="w-3 h-3 text-rose-400" />}

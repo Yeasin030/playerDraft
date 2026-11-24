@@ -45,17 +45,17 @@ export default function Navbar({ wsConnected = true }) {
                 <div className="flex items-center justify-between h-16">
                     {/* Brand / Logo */}
                     <div className="flex items-center space-x-6">
-                        <Link href="/" className="flex items-center space-x-3 group">
-                            <div className="h-8 px-2 rounded bg-[#091533] border border-blue-700/60 flex items-center justify-center font-mono font-black text-sky-400 text-sm tracking-tight group-hover:border-cyan-400 shadow-sm transition-colors">
+                        <Link href="/" className="flex items-center space-x-2.5 sm:space-x-3 group flex-shrink-0">
+                            <div className="h-8 px-2 rounded bg-[#091533] border border-blue-700/60 flex items-center justify-center font-mono font-black text-sky-400 text-sm tracking-tight group-hover:border-cyan-400 shadow-sm transition-colors flex-shrink-0">
                                 APL
                             </div>
-                            <div>
-                                <span className="font-extrabold tracking-tight text-base sm:text-lg text-white font-mono leading-none">
+                            <div className="flex-shrink-0 whitespace-nowrap">
+                                <span className="font-extrabold tracking-tight text-sm sm:text-base md:text-lg text-white font-mono leading-none whitespace-nowrap block">
                                     Ambagna <span className="text-sky-400">Premier League</span>
                                 </span>
-                                <div className="flex items-center space-x-1.5 mt-0.5">
-                                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
-                                    <span className="text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-sky-300/80 font-bold">
+                                <div className="flex items-center space-x-1.5 mt-0.5 whitespace-nowrap">
+                                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse flex-shrink-0"></span>
+                                    <span className="text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-sky-300/80 font-bold whitespace-nowrap">
                                         &copy; BY ROKON MAHMUD
                                     </span>
                                 </div>
@@ -66,11 +66,10 @@ export default function Navbar({ wsConnected = true }) {
                         <nav className="hidden md:flex items-center space-x-1 pl-4 border-l border-blue-900/60">
                             <Link
                                 href="/"
-                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${
-                                    currentPath === '/' 
-                                        ? 'bg-blue-900/70 text-white border border-blue-600 shadow-[0_0_12px_rgba(56,189,248,0.25)]' 
-                                        : 'text-slate-300 hover:text-white hover:bg-blue-950/60'
-                                }`}
+                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${currentPath === '/'
+                                    ? 'bg-blue-900/70 text-white border border-blue-600 shadow-[0_0_12px_rgba(56,189,248,0.25)]'
+                                    : 'text-slate-300 hover:text-white hover:bg-blue-950/60'
+                                    }`}
                             >
                                 <span className="flex items-center space-x-1.5">
                                     <Radio className="w-3.5 h-3.5 text-cyan-400" />
@@ -79,11 +78,10 @@ export default function Navbar({ wsConnected = true }) {
                             </Link>
                             <Link
                                 href="/teams"
-                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${
-                                    currentPath.startsWith('/teams')
-                                        ? 'bg-blue-900/70 text-white border border-blue-600 shadow-[0_0_12px_rgba(56,189,248,0.25)]' 
-                                        : 'text-slate-300 hover:text-white hover:bg-blue-950/60'
-                                }`}
+                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${currentPath.startsWith('/teams')
+                                    ? 'bg-blue-900/70 text-white border border-blue-600 shadow-[0_0_12px_rgba(56,189,248,0.25)]'
+                                    : 'text-slate-300 hover:text-white hover:bg-blue-950/60'
+                                    }`}
                             >
                                 <span className="flex items-center space-x-1.5">
                                     <Shield className="w-3.5 h-3.5 text-sky-400" />
@@ -92,11 +90,10 @@ export default function Navbar({ wsConnected = true }) {
                             </Link>
                             <Link
                                 href="/players"
-                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${
-                                    currentPath.startsWith('/players')
-                                        ? 'bg-blue-900/70 text-white border border-blue-600 shadow-[0_0_12px_rgba(56,189,248,0.25)]' 
-                                        : 'text-slate-300 hover:text-white hover:bg-blue-950/60'
-                                }`}
+                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${currentPath.startsWith('/players')
+                                    ? 'bg-blue-900/70 text-white border border-blue-600 shadow-[0_0_12px_rgba(56,189,248,0.25)]'
+                                    : 'text-slate-300 hover:text-white hover:bg-blue-950/60'
+                                    }`}
                             >
                                 <span className="flex items-center space-x-1.5">
                                     <Users className="w-3.5 h-3.5 text-indigo-400" />
@@ -105,11 +102,10 @@ export default function Navbar({ wsConnected = true }) {
                             </Link>
                             <Link
                                 href="/audience"
-                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${
-                                    currentPath.startsWith('/audience') || currentPath.startsWith('/broadcast')
-                                        ? 'bg-blue-900/70 text-white border border-blue-600 shadow-[0_0_12px_rgba(56,189,248,0.25)]' 
-                                        : 'text-slate-300 hover:text-white hover:bg-blue-950/60'
-                                }`}
+                                className={`px-3 py-1.5 rounded-md text-xs font-medium tracking-wide uppercase transition-colors ${currentPath.startsWith('/audience') || currentPath.startsWith('/broadcast')
+                                    ? 'bg-blue-900/70 text-white border border-blue-600 shadow-[0_0_12px_rgba(56,189,248,0.25)]'
+                                    : 'text-slate-300 hover:text-white hover:bg-blue-950/60'
+                                    }`}
                             >
                                 <span className="flex items-center space-x-1.5">
                                     <Tv className="w-3.5 h-3.5 text-amber-400" />
@@ -161,9 +157,8 @@ export default function Navbar({ wsConnected = true }) {
                                                 <button
                                                     key={u.id}
                                                     onClick={() => handleSwitch(u.id)}
-                                                    className={`w-full px-3 py-2 text-left flex items-center justify-between hover:bg-blue-950/80 transition-colors ${
-                                                        isCurrent ? 'bg-blue-900/60 text-white font-medium' : 'text-slate-300'
-                                                    }`}
+                                                    className={`w-full px-3 py-2 text-left flex items-center justify-between hover:bg-blue-950/80 transition-colors ${isCurrent ? 'bg-blue-900/60 text-white font-medium' : 'text-slate-300'
+                                                        }`}
                                                 >
                                                     <div className="flex items-center space-x-2.5">
                                                         <span

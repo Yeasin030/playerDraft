@@ -26,9 +26,8 @@ export default function BroadcastPlayerCard({
     const isProjector = variant === 'projector';
 
     return (
-        <div className={`relative w-full rounded-2xl overflow-hidden shadow-[0_15px_50px_rgba(2,132,199,0.35)] border border-sky-500/40 transition-all duration-300 ${
-            isProjector ? 'max-w-5xl mx-auto' : 'w-full'
-        }`}>
+        <div className={`relative w-full rounded-2xl overflow-hidden shadow-[0_15px_50px_rgba(2,132,199,0.35)] border border-sky-500/40 transition-all duration-300 ${isProjector ? 'max-w-5xl mx-auto' : 'w-full'
+            }`}>
             {/* Split 2-Panel Card Container */}
             <div className="relative bg-gradient-to-br from-[#ffffff] via-[#f8fafc] to-[#f0f9ff] text-slate-900 flex flex-col md:flex-row items-stretch min-h-[380px] md:min-h-[420px] overflow-hidden">
 
