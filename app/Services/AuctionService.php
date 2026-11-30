@@ -455,10 +455,42 @@ class AuctionService
             }
         }
 
+        $lastSoldPlayerModel = Player::with(['category', 'soldToTeam'])
+            ->where('status', 'SOLD')
+            ->orderByDesc('updated_at')
+            ->first();
+
+        $lastSoldPlayer = $lastSoldPlayerModel ? [
+            'id' => $lastSoldPlayerModel->id,
+            'name' => $lastSoldPlayerModel->name,
+            'sold_price' => $lastSoldPlayerModel->sold_price,
+            'category_code' => $lastSoldPlayerModel->category?->code,
+            'team_name' => $lastSoldPlayerModel->soldToTeam?->name,
+            'team_short_code' => $lastSoldPlayerModel->soldToTeam?->short_code,
+            'team_color' => $lastSoldPlayerModel->soldToTeam?->color,
+            'team_logo' => $lastSoldPlayerModel->soldToTeam?->logo,
+        ] : null;
+
+        $lastUnsoldPlayerModel = Player::with('category')
+            ->where('status', 'UNSOLD')
+            ->orderByDesc('updated_at')
+            ->first();
+
+        $lastUnsoldPlayer = $lastUnsoldPlayerModel ? [
+            'id' => $lastUnsoldPlayerModel->id,
+            'name' => $lastUnsoldPlayerModel->name,
+            'category_code' => $lastUnsoldPlayerModel->category?->code,
+        ] : null;
+
+        $timerRemaining = $state->timer_seconds;
+        if ($state->is_timer_running && $state->timer_ends_at) {
+            $timerRemaining = max(0, (int) now()->diffInSeconds($state->timer_ends_at, false));
+        }
+
         return [
             'state' => [
                 'status' => $state->status,
-                'timer_seconds' => $state->timer_seconds,
+                'timer_seconds' => $timerRemaining,
                 'is_timer_running' => $state->is_timer_running,
                 'current_player_id' => $state->current_player_id,
                 'current_category_id' => $currentCategory?->id,
@@ -470,6 +502,9 @@ class AuctionService
             'recent_bids' => $recentBids,
             'upcoming_players' => $upcomingPlayers,
             'my_team' => $myTeam,
+            'last_sold_player' => $lastSoldPlayer,
+            'last_unsold_player' => $lastUnsoldPlayer,
+            'server_time' => now()->timestamp,
             'stats' => [
                 'total_players' => $allPlayersCount,
                 'sold_players' => $soldPlayersCount,

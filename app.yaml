@@ -1,0 +1,38 @@
+kind: wasmer.io/App.v0
+name: ambagan-draft
+app_id: da_2dAIdtrU56Oa
+owner: yeasinarafat5331
+package: .
+env:
+  NODE_ENV: production
+  PORT: '8080'
+  DATABASE_URL: mysql://user_d74eb6c1:pw_cH14rEuVq8VNG7Poj5KJ0I7MPexdCJ7I@db.fr-roub1.bengt.wasmernet.com:20184/db_57abab42
+  JWT_SECRET: ambagan-draft-super-secret-jwt-key-2026
+  APP_NAME: Ambagan Premier League
+  APP_URL: https://ambagan-draft.wasmer.app
+capabilities:
+  database:
+    engine: mysql
+enableDatabase: true
+annotations:
+  anybuild.run/config:
+    commands:
+      start: node .next-bundle/server.mjs
+    edgejs_enable: true
+    edgejs_precompile: true
+    name: out
+    node_build_command: npx -y next-bundle@1.0.0 --build-command 'npm run build'
+    node_framework: next
+    node_install_inputs:
+    - package.json
+    node_package_manager: npm
+    node_package_name: ambagan-draft
+    node_remove_native_binaries: true
+    node_server: node
+    npm_version: '11'
+    services:
+    - engine: mysql
+      name: database
+  anybuild.run/provider: node
+  anybuild.run/version: 0.34.0
+  wasmer.io/version: 7.5.0

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import Navbar from '@/Components/Navbar';
 import {
@@ -23,11 +23,45 @@ import {
     Link as LinkIcon
 } from 'lucide-react';
 
-export default function PlayersIndex({ players, categories, auth_user }) {
+export default function PlayersIndex({ players: initialPlayers, categories: initialCategories, auth_user }) {
+    const [players, setPlayers] = useState(initialPlayers || []);
+    const [categories, setCategories] = useState(initialCategories || []);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('ALL');
     const [selectedStatus, setSelectedStatus] = useState('ALL');
     const [selectedRole, setSelectedRole] = useState('ALL');
+
+    useEffect(() => {
+        if (initialPlayers) setPlayers(initialPlayers);
+    }, [initialPlayers]);
+
+    useEffect(() => {
+        if (initialCategories) setCategories(initialCategories);
+    }, [initialCategories]);
+
+    // Live Auto-Refresh every 2 seconds without full page reload
+    useEffect(() => {
+        let active = true;
+        const fetchPlayers = async () => {
+            try {
+                const res = await fetch(route('players.index'), {
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store'
+                });
+                if (active && res.ok) {
+                    const data = await res.json();
+                    if (data.players) setPlayers(data.players);
+                    if (data.categories) setCategories(data.categories);
+                }
+            } catch (e) { }
+        };
+
+        const interval = setInterval(fetchPlayers, 2000);
+        return () => {
+            active = false;
+            clearInterval(interval);
+        };
+    }, []);
 
     // Player Modal State (Add or Edit)
     const [modalOpen, setModalOpen] = useState(false);
@@ -219,7 +253,7 @@ export default function PlayersIndex({ players, categories, auth_user }) {
             {/* Subtle background navy ambient glow */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(14,165,233,0.12),transparent)] pointer-events-none z-0" />
 
-            <Head title="Player Catalog & Management - Ambagna Premier League" />
+            <Head title="Player Catalog & Management - Ambagan Premier League" />
             <Navbar />
 
             <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 relative z-10">

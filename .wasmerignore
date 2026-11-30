@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+*.log
+.env
+.env.*
+player_draft_export.sql
+PlayerDraft.zip
+temp_backup
+.next
+.turbo

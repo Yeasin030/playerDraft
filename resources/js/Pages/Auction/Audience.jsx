@@ -89,6 +89,119 @@ export default function AudienceScreen({ auction = {}, categories: propCategorie
         } catch (e) { }
     };
 
+    // Tracking ref for real-time delta detection on big screen
+    const prevSyncRef = useRef({
+        lastBidId: auction?.recent_bids?.[0]?.id ?? null,
+        currentPlayerId: (auction?.current_player || auction?.currentPlayer)?.id ?? null,
+        soldCount: auction?.stats?.sold_players ?? 0,
+        unsoldCount: auction?.stats?.unsold_players ?? 0,
+        initialLoaded: true,
+    });
+
+    // Unified State Synchronizer (Called by Poller and Echo)
+    const syncAuctionState = (data) => {
+        if (!data || !data.state) return;
+        const prev = prevSyncRef.current;
+
+        const latestBid = data.recent_bids?.[0];
+        const prevBidId = prev.lastBidId;
+
+        // 1. Detect new Bid
+        if (latestBid && prevBidId !== undefined && latestBid.id !== prevBidId) {
+            sound.playBid();
+            setSoldCelebration(null);
+            setUnsoldAlert(null);
+            setTimerSeconds(20);
+            setIsTimerRunning(true);
+        }
+
+        // 2. Detect Sold
+        if (prev.soldCount !== undefined && data.stats?.sold_players > prev.soldCount) {
+            sound.playSold();
+            fireStadiumConfetti();
+            const soldPlayer = data.last_sold_player;
+            if (soldPlayer) {
+                setSoldCelebration({
+                    playerName: soldPlayer.name,
+                    teamName: soldPlayer.team_name,
+                    teamShortCode: soldPlayer.team_short_code,
+                    teamColor: soldPlayer.team_color,
+                    teamLogo: soldPlayer.team_logo,
+                    soldPrice: soldPlayer.sold_price,
+                    categoryCode: soldPlayer.category_code,
+                });
+                setTimeout(() => setSoldCelebration(null), 8000);
+            }
+        }
+
+        // 3. Detect Unsold
+        if (prev.unsoldCount !== undefined && data.stats?.unsold_players > prev.unsoldCount) {
+            sound.playUnsold();
+            const unsoldPlayer = data.last_unsold_player;
+            if (unsoldPlayer) {
+                setUnsoldAlert({
+                    playerName: unsoldPlayer.name,
+                    categoryCode: unsoldPlayer.category_code,
+                });
+                setTimeout(() => setUnsoldAlert(null), 6000);
+            }
+        }
+
+        // 4. Detect stage change
+        if (data.current_player && data.current_player.id !== prev.currentPlayerId) {
+            setSoldCelebration(null);
+            setUnsoldAlert(null);
+        }
+
+        // Update states seamlessly without page reload
+        setCurrentPlayer(data.current_player);
+        setCurrentCategory(data.current_category);
+        setState(data.state);
+        if (data.teams) setTeams(data.teams);
+        if (data.recent_bids) setRecentBids(data.recent_bids);
+        if (data.stats) setStats(data.stats);
+
+        // Timer sync
+        if (data.state.is_timer_running !== isTimerRunning) {
+            setIsTimerRunning(data.state.is_timer_running);
+            setTimerSeconds(data.state.timer_seconds ?? 20);
+        } else if (Math.abs((data.state.timer_seconds ?? 20) - timerSeconds) > 3) {
+            setTimerSeconds(data.state.timer_seconds ?? 20);
+        }
+
+        prevSyncRef.current = {
+            lastBidId: latestBid?.id ?? null,
+            currentPlayerId: data.current_player?.id ?? null,
+            soldCount: data.stats?.sold_players ?? 0,
+            unsoldCount: data.stats?.unsold_players ?? 0,
+            initialLoaded: true,
+        };
+    };
+
+    // Live Auto-Sync Poller (Every 1000ms - 100% Real-Time Live Without Page Reload)
+    useEffect(() => {
+        let active = true;
+
+        const poll = async () => {
+            try {
+                const res = await fetch(route('auction.state'), {
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store'
+                });
+                if (active && res.ok) {
+                    const data = await res.json();
+                    syncAuctionState(data);
+                }
+            } catch (err) { }
+        };
+
+        const interval = setInterval(poll, 1000);
+        return () => {
+            active = false;
+            clearInterval(interval);
+        };
+    }, [isTimerRunning, timerSeconds]);
+
     // Real-Time WebSockets Listener (Laravel Echo)
     useEffect(() => {
         if (!window.Echo) return;
@@ -241,7 +354,7 @@ export default function AudienceScreen({ auction = {}, categories: propCategorie
             {/* Subtle background navy ambient glow */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(14,165,233,0.12),transparent)] pointer-events-none z-0" />
 
-            <Head title="Audience Big-Screen Live Broadcast - Ambagna Premier League" />
+            <Head title="Audience Big-Screen Live Broadcast - Ambagan Premier League" />
 
             {/* BROADCAST TOP CONTROL STRIP */}
             <header className="bg-[#050e24]/95 border-b border-blue-900/60 px-6 py-3 flex items-center justify-between z-40 relative">
@@ -252,7 +365,7 @@ export default function AudienceScreen({ auction = {}, categories: propCategorie
                         </div>
                         <div className="whitespace-nowrap">
                             <div className="font-mono font-extrabold text-xl tracking-tight text-white flex items-center space-x-2 whitespace-nowrap">
-                                <span>AMBAGNA PREMIER LEAGUE</span>
+                                <span>AMBAGAN PREMIER LEAGUE</span>
                                 <span className="text-sky-500">/</span>
                                 <span className="text-xs font-bold uppercase tracking-widest text-cyan-400 bg-cyan-950/80 border border-cyan-500/40 px-2 py-0.5 rounded">
                                     STADIUM FEED

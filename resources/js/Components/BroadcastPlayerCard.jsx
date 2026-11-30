@@ -73,7 +73,7 @@ export default function BroadcastPlayerCard({
                             {/* Tournament & Year */}
                             <div>
                                 <div className="text-[10px] font-mono uppercase tracking-widest text-blue-900 font-extrabold leading-none">
-                                    AMBAGNA PREMIER LEAGUE
+                                    AMBAGAN PREMIER LEAGUE
                                 </div>
                                 <div className="text-xl font-black font-mono tracking-tighter text-slate-950 leading-tight">
                                     APL 2025

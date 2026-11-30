@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import axios from 'axios';
 import Navbar from '@/Components/Navbar';
 import BroadcastPlayerCard from '@/Components/BroadcastPlayerCard';
 import { sound } from '@/Components/SoundEffects';
@@ -38,7 +39,7 @@ export default function AuctionIndex({
 }) {
     const { auth } = usePage().props;
     const currentUser = propUser ?? auth?.user ?? auction?.auth_user ?? null;
-    const categories = propCategories ?? auction?.categories ?? [];
+    const [categories, setCategories] = useState(propCategories ?? auction?.categories ?? []);
     const [upcomingPlayers, setUpcomingPlayers] = useState(propUpcomingPlayers ?? auction?.upcoming_players ?? []);
 
     // Reactive State
@@ -64,6 +65,20 @@ export default function AuctionIndex({
         }
     }, [propUpcomingPlayers, auction?.upcoming_players]);
 
+    // Keep local states in sync if props change
+    useEffect(() => {
+        if (auction) {
+            if (auction.current_player !== undefined) setCurrentPlayer(auction.current_player);
+            if (auction.current_category !== undefined) setCurrentCategory(auction.current_category);
+            if (auction.state) setState(auction.state);
+            if (auction.recent_bids) setRecentBids(auction.recent_bids);
+            if (auction.teams) setTeams(auction.teams);
+            if (auction.stats) setStats(auction.stats);
+            if (auction.upcoming_players) setUpcomingPlayers(auction.upcoming_players);
+            if (auction.categories) setCategories(auction.categories);
+        }
+    }, [auction]);
+
     // Ensure selectedAdminTeam is set when teams load
     useEffect(() => {
         if (!selectedAdminTeam && teams.length > 0) {
@@ -80,7 +95,124 @@ export default function AuctionIndex({
         setTimeout(() => setNotification(null), 4000);
     };
 
-    // Real-Time WebSockets Listener using Laravel Echo
+    // Tracking ref for real-time delta detection
+    const prevSyncRef = useRef({
+        lastBidId: auction?.recent_bids?.[0]?.id ?? null,
+        currentPlayerId: (auction?.current_player || auction?.currentPlayer)?.id ?? null,
+        soldCount: auction?.stats?.sold_players ?? 0,
+        unsoldCount: auction?.stats?.unsold_players ?? 0,
+    });
+
+    // Unified State Synchronizer (Called by Poller and Echo)
+    const syncAuctionState = (data) => {
+        if (!data || !data.state) return;
+        const prev = prevSyncRef.current;
+
+        const latestBid = data.recent_bids?.[0];
+        const prevBidId = prev.lastBidId;
+
+        // 1. Detect new Bid
+        if (latestBid && prevBidId !== undefined && latestBid.id !== prevBidId) {
+            sound.playBid();
+            setTimerSeconds(20);
+            setIsTimerRunning(true);
+        }
+
+        // 2. Detect Sold
+        if (prev.soldCount !== undefined && data.stats?.sold_players > prev.soldCount) {
+            sound.playSold();
+            try {
+                confetti({
+                    particleCount: 120,
+                    spread: 80,
+                    origin: { y: 0.6 },
+                    colors: ['#a855f7', '#ec4899', '#10b981', '#fbbf24', '#ffffff']
+                });
+            } catch (err) { }
+            const soldPlayer = data.last_sold_player;
+            if (soldPlayer) {
+                showNotification(`SOLD! ${soldPlayer.name} sold to ${soldPlayer.team_name || 'franchise'} for ${soldPlayer.sold_price} TK!`, 'success');
+            }
+        }
+
+        // 3. Detect Unsold
+        if (prev.unsoldCount !== undefined && data.stats?.unsold_players > prev.unsoldCount) {
+            sound.playUnsold();
+            const unsoldPlayer = data.last_unsold_player;
+            if (unsoldPlayer) {
+                showNotification(`${unsoldPlayer.name} went UNSOLD.`, 'warning');
+            }
+        }
+
+        // 4. Detect stage change
+        if (data.current_player && data.current_player.id !== prev.currentPlayerId && prev.currentPlayerId !== null) {
+            showNotification(`${data.current_player.name} is on stage!`, 'success');
+        }
+
+        // Update React states seamlessly without page reload
+        setCurrentPlayer(data.current_player);
+        setCurrentCategory(data.current_category);
+        setState(data.state);
+        if (data.teams) setTeams(data.teams);
+        if (data.recent_bids) setRecentBids(data.recent_bids);
+        if (data.upcoming_players) setUpcomingPlayers(data.upcoming_players);
+        if (data.categories) setCategories(data.categories);
+
+        // Timer sync
+        if (data.state.is_timer_running !== isTimerRunning) {
+            setIsTimerRunning(data.state.is_timer_running);
+            setTimerSeconds(data.state.timer_seconds ?? 20);
+        } else if (Math.abs((data.state.timer_seconds ?? 20) - timerSeconds) > 3) {
+            setTimerSeconds(data.state.timer_seconds ?? 20);
+        }
+
+        prevSyncRef.current = {
+            lastBidId: latestBid?.id ?? null,
+            currentPlayerId: data.current_player?.id ?? null,
+            soldCount: data.stats?.sold_players ?? 0,
+            unsoldCount: data.stats?.unsold_players ?? 0,
+        };
+    };
+
+    // Fast Trigger to update immediately without waiting for next poll
+    const fetchAuctionStateNow = async () => {
+        try {
+            const res = await fetch(route('auction.state'), {
+                headers: { 'Accept': 'application/json' },
+                cache: 'no-store'
+            });
+            if (res.ok) {
+                const data = await res.json();
+                syncAuctionState(data);
+            }
+        } catch (e) { }
+    };
+
+    // Live Auto-Sync Poller (Every 1000ms - 100% Real-Time Live Without Page Reload)
+    useEffect(() => {
+        let active = true;
+
+        const poll = async () => {
+            try {
+                const res = await fetch(route('auction.state'), {
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store'
+                });
+                if (active && res.ok) {
+                    const data = await res.json();
+                    syncAuctionState(data);
+                }
+            } catch (err) { }
+        };
+
+        const interval = setInterval(poll, 1000);
+        return () => {
+            active = false;
+            clearInterval(interval);
+        };
+    }, [isTimerRunning, timerSeconds]);
+
+    // Real-Time WebSockets Listener using Laravel Echo (Active alongside poller)
     useEffect(() => {
         if (!window.Echo) return;
 
@@ -105,12 +237,8 @@ export default function AuctionIndex({
                 };
             });
 
-            // Update teams summary
-            if (e.teamsSummary) {
-                setTeams(e.teamsSummary);
-            }
+            if (e.teamsSummary) setTeams(e.teamsSummary);
 
-            // Append to recent bids
             setRecentBids((prev) => [
                 {
                     id: Date.now(),
@@ -126,7 +254,6 @@ export default function AuctionIndex({
                 ...prev.slice(0, 14),
             ]);
 
-            // Reset timer locally to 20s
             setTimerSeconds(20);
             setIsTimerRunning(true);
         });
@@ -141,6 +268,7 @@ export default function AuctionIndex({
             if (e.teamsSummary) setTeams(e.teamsSummary);
             setRecentBids([]);
             showNotification(`${e.player?.name} is on stage!`, 'success');
+            fetchAuctionStateNow();
         });
 
         // 3. Player Sold
@@ -159,9 +287,7 @@ export default function AuctionIndex({
             setIsTimerRunning(false);
             if (e.teamsSummary) setTeams(e.teamsSummary);
             showNotification(`SOLD! ${e.playerName} sold to ${e.teamName} for ${e.soldPrice} TK!`, 'success');
-
-            // Refresh upcoming players
-            router.reload({ only: ['auction'], preserveScroll: true });
+            fetchAuctionStateNow();
         });
 
         // 4. Player Unsold
@@ -171,7 +297,7 @@ export default function AuctionIndex({
             setIsTimerRunning(false);
             if (e.teamsSummary) setTeams(e.teamsSummary);
             showNotification(`${e.playerName} went UNSOLD.`, 'warning');
-            router.reload({ only: ['auction'], preserveScroll: true });
+            fetchAuctionStateNow();
         });
 
         // 5. Timer Sync
@@ -186,7 +312,7 @@ export default function AuctionIndex({
             setRecentBids([]);
             if (e.teamsSummary) setTeams(e.teamsSummary);
             showNotification('Auction reset to initial state.', 'info');
-            router.reload({ only: ['auction'], preserveScroll: true });
+            fetchAuctionStateNow();
         });
 
         return () => {
@@ -229,28 +355,43 @@ export default function AuctionIndex({
     const isHighestBidder = currentPlayer?.current_highest_bidder?.id === myTeam?.id;
     const canBid = myTeam && myGuard?.eligible && !isHighestBidder && nextBidAmount <= (myGuard?.max_bid || 0);
 
-    // Place Bid Handler
-    const handlePlaceBid = (teamId = null) => {
+    // Place Bid Handler (Live Instant AJAX without full Inertia reload)
+    const handlePlaceBid = async (teamId = null) => {
         if (!currentPlayer || isBidding) return;
 
+        const targetTeamId = teamId || (currentUser?.is_admin ? selectedAdminTeam : myTeam?.id);
         setIsBidding(true);
-        router.post(
-            route('auction.bid'),
-            {
-                player_id: currentPlayer.id,
-                team_id: teamId || (currentUser?.is_admin ? selectedAdminTeam : myTeam?.id),
-            },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setIsBidding(false);
+
+        try {
+            const res = await axios.post(
+                route('auction.bid'),
+                {
+                    player_id: currentPlayer.id,
+                    team_id: targetTeamId,
                 },
-                onError: (errors) => {
-                    setIsBidding(false);
-                    showNotification(errors.bid || 'Failed to place bid', 'error');
-                },
+                {
+                    headers: { 'Accept': 'application/json' },
+                }
+            );
+
+            if (res.data?.success) {
+                sound.playBid();
+                if (res.data.player) {
+                    setCurrentPlayer((prev) => ({
+                        ...prev,
+                        ...res.data.player,
+                    }));
+                }
+                setTimerSeconds(20);
+                setIsTimerRunning(true);
             }
-        );
+            await fetchAuctionStateNow();
+        } catch (err) {
+            const errorMsg = err.response?.data?.message || err.response?.data?.errors?.bid || 'Failed to place bid';
+            showNotification(errorMsg, 'error');
+        } finally {
+            setIsBidding(false);
+        }
     };
 
     // Keyboard Shortcut (Spacebar or B) for instant live bidding
@@ -270,72 +411,110 @@ export default function AuctionIndex({
     }, [canBid, isBidding, currentPlayer]);
 
     // Admin: Bring Player to Stage
-    const handleBringToStage = (playerId) => {
-        router.post(
-            route('auction.stage'),
-            { player_id: playerId },
-            {
-                preserveScroll: true,
-                onError: (errors) => showNotification(errors.stage || 'Action failed', 'error'),
+    const handleBringToStage = async (playerId) => {
+        try {
+            const res = await axios.post(
+                route('auction.stage'),
+                { player_id: playerId },
+                { headers: { 'Accept': 'application/json' } }
+            );
+            if (res.data?.success && res.data.player) {
+                setCurrentPlayer(res.data.player);
+                showNotification(`${res.data.player.name} is on stage!`, 'success');
             }
-        );
+            await fetchAuctionStateNow();
+        } catch (err) {
+            const errorMsg = err.response?.data?.message || err.response?.data?.errors?.stage || 'Action failed';
+            showNotification(errorMsg, 'error');
+        }
     };
 
     // Admin: Hammer Down / Sell
-    const handleSell = () => {
+    const handleSell = async () => {
         if (!currentPlayer || !currentPlayer.current_highest_bidder) return;
-        router.post(
-            route('auction.sell'),
-            { player_id: currentPlayer.id },
-            {
-                preserveScroll: true,
-                onError: (errors) => showNotification(errors.sell || 'Action failed', 'error'),
-            }
-        );
+        try {
+            const res = await axios.post(
+                route('auction.sell'),
+                { player_id: currentPlayer.id },
+                { headers: { 'Accept': 'application/json' } }
+            );
+            sound.playSold();
+            try {
+                confetti({
+                    particleCount: 120,
+                    spread: 80,
+                    origin: { y: 0.6 },
+                    colors: ['#a855f7', '#ec4899', '#10b981', '#fbbf24', '#ffffff']
+                });
+            } catch (e) { }
+            showNotification(res.data?.message || 'Player sold successfully!', 'success');
+            await fetchAuctionStateNow();
+        } catch (err) {
+            const errorMsg = err.response?.data?.message || err.response?.data?.errors?.sell || 'Action failed';
+            showNotification(errorMsg, 'error');
+        }
     };
 
     // Admin: Mark Unsold
-    const handleUnsold = () => {
+    const handleUnsold = async () => {
         if (!currentPlayer) return;
-        router.post(
-            route('auction.unsold'),
-            { player_id: currentPlayer.id },
-            {
-                preserveScroll: true,
-                onError: (errors) => showNotification(errors.unsold || 'Action failed', 'error'),
-            }
-        );
+        try {
+            const res = await axios.post(
+                route('auction.unsold'),
+                { player_id: currentPlayer.id },
+                { headers: { 'Accept': 'application/json' } }
+            );
+            sound.playUnsold();
+            showNotification(res.data?.message || 'Player marked as unsold.', 'warning');
+            await fetchAuctionStateNow();
+        } catch (err) {
+            const errorMsg = err.response?.data?.message || err.response?.data?.errors?.unsold || 'Action failed';
+            showNotification(errorMsg, 'error');
+        }
     };
 
     // Admin: Reset Countdown Timer (+15s / 20s)
-    const handleExtendTimer = (seconds = 20) => {
-        router.post(
-            route('auction.timer'),
-            { seconds: seconds, is_running: true },
-            { preserveScroll: true }
-        );
+    const handleExtendTimer = async (seconds = 20) => {
+        try {
+            setTimerSeconds(seconds);
+            setIsTimerRunning(true);
+            await axios.post(
+                route('auction.timer'),
+                { seconds: seconds, is_running: true },
+                { headers: { 'Accept': 'application/json' } }
+            );
+            await fetchAuctionStateNow();
+        } catch (e) { }
     };
 
     // Admin: Toggle Timer Pause/Resume
-    const handleToggleTimer = () => {
-        router.post(
-            route('auction.timer'),
-            { seconds: timerSeconds, is_running: !isTimerRunning },
-            { preserveScroll: true }
-        );
+    const handleToggleTimer = async () => {
+        try {
+            const nextRunning = !isTimerRunning;
+            setIsTimerRunning(nextRunning);
+            await axios.post(
+                route('auction.timer'),
+                { seconds: timerSeconds, is_running: nextRunning },
+                { headers: { 'Accept': 'application/json' } }
+            );
+            await fetchAuctionStateNow();
+        } catch (e) { }
     };
 
     // Admin: Reset Auction
-    const handleResetAuction = () => {
+    const handleResetAuction = async () => {
         setResetModalOpen(false);
-        router.post(
-            route('auction.reset'),
-            {},
-            {
-                preserveScroll: true,
-                onSuccess: () => showNotification('Auction reset!', 'info'),
-            }
-        );
+        try {
+            await axios.post(
+                route('auction.reset'),
+                {},
+                { headers: { 'Accept': 'application/json' } }
+            );
+            showNotification('Auction reset to initial state!', 'info');
+            await fetchAuctionStateNow();
+        } catch (err) {
+            showNotification('Failed to reset auction', 'error');
+        }
     };
 
     return (
@@ -343,7 +522,7 @@ export default function AuctionIndex({
             {/* Subtle background navy ambient glow */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(14,165,233,0.12),transparent)] pointer-events-none z-0" />
 
-            <Head title="Live Cricket Auction Arena - Ambagna Premier League" />
+            <Head title="Live Cricket Auction Arena - Ambagan Premier League" />
 
             {/* Top Navigation */}
             <Navbar />

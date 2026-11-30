@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import Navbar from '@/Components/Navbar';
 import {
@@ -38,7 +38,42 @@ const PRESET_LOGOS = [
     { label: 'Barisal', code: 'BB', url: '/storage/team-logos/bb.svg' },
 ];
 
-export default function TeamsIndex({ teams, categories, auth_user }) {
+export default function TeamsIndex({ teams: initialTeams, categories: initialCategories, auth_user }) {
+    const [teams, setTeams] = useState(initialTeams || []);
+    const [categories, setCategories] = useState(initialCategories || []);
+
+    useEffect(() => {
+        if (initialTeams) setTeams(initialTeams);
+    }, [initialTeams]);
+
+    useEffect(() => {
+        if (initialCategories) setCategories(initialCategories);
+    }, [initialCategories]);
+
+    // Live Auto-Refresh every 2 seconds without full page reload
+    useEffect(() => {
+        let active = true;
+        const fetchTeams = async () => {
+            try {
+                const res = await fetch(route('teams.index'), {
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-store'
+                });
+                if (active && res.ok) {
+                    const data = await res.json();
+                    if (data.teams) setTeams(data.teams);
+                    if (data.categories) setCategories(data.categories);
+                }
+            } catch (e) { }
+        };
+
+        const interval = setInterval(fetchTeams, 2000);
+        return () => {
+            active = false;
+            clearInterval(interval);
+        };
+    }, []);
+
     const [modalOpen, setModalOpen] = useState(false);
     const [editingTeam, setEditingTeam] = useState(null);
     const [submitting, setSubmitting] = useState(false);
@@ -185,7 +220,7 @@ export default function TeamsIndex({ teams, categories, auth_user }) {
             {/* Subtle background navy ambient glow */}
             <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(14,165,233,0.12),transparent)] pointer-events-none z-0" />
 
-            <Head title="Team Squads & Franchise Management - Ambagna Premier League" />
+            <Head title="Team Squads & Franchise Management - Ambagan Premier League" />
             <Navbar />
 
             <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8 relative z-10">

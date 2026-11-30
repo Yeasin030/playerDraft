@@ -1,0 +1,9 @@
+# Allow all image files to be tracked by git for deployment
+!*.jpg
+!*.jpeg
+!*.png
+!*.gif
+!*.webp
+!*.svg
+!*.ico
+!.gitignore

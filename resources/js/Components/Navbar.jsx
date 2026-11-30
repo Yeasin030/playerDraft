@@ -51,11 +51,14 @@ export default function Navbar({ wsConnected = true }) {
                             </div>
                             <div className="flex-shrink-0 whitespace-nowrap">
                                 <span className="font-extrabold tracking-tight text-sm sm:text-base md:text-lg text-white font-mono leading-none whitespace-nowrap block">
-                                    Ambagna <span className="text-sky-400">Premier League</span>
+                                    Ambagan <span className="text-sky-400">Premier League</span>
                                 </span>
-                                <div className="flex items-center space-x-1.5 mt-0.5 whitespace-nowrap">
-                                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse flex-shrink-0"></span>
-                                    <span className="text-[9px] sm:text-[10px] uppercase font-mono tracking-wider text-sky-300/80 font-bold whitespace-nowrap">
+                                <div className="flex items-center space-x-2 mt-1 whitespace-nowrap">
+                                    <span className="relative flex h-2 w-2 flex-shrink-0">
+                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-400 shadow-[0_0_8px_#c084fc]"></span>
+                                    </span>
+                                    <span className="text-xs sm:text-sm uppercase font-mono tracking-wider font-black text-purple-400 whitespace-nowrap drop-shadow-[0_0_8px_rgba(192,132,252,0.6)]">
                                         &copy; BY ROKON MAHMUD
                                     </span>
                                 </div>

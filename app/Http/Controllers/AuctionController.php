@@ -52,6 +52,16 @@ class AuctionController extends Controller
     }
 
     /**
+     * Real-time auction state API for live polling without reload.
+     */
+    public function state(Request $request): JsonResponse
+    {
+        $payload = $this->auctionService->getAuctionPayload($request->user());
+
+        return response()->json($payload);
+    }
+
+    /**
      * Submit real-time bid.
      */
     public function bid(Request $request): JsonResponse|RedirectResponse
@@ -73,13 +83,13 @@ class AuctionController extends Controller
                 teamId: $request->input('team_id') ? (int) $request->input('team_id') : null
             );
 
-            if ($request->wantsJson()) {
+            if ($request->wantsJson() || $request->ajax()) {
                 return response()->json($result);
             }
 
             return back()->with('success', 'Bid placed successfully!');
         } catch (DomainException $e) {
-            if ($request->wantsJson()) {
+            if ($request->wantsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,
                     'message' => $e->getMessage(),
@@ -104,12 +114,16 @@ class AuctionController extends Controller
         try {
             $player = $this->auctionService->bringPlayerToStage((int) $request->input('player_id'));
 
-            if ($request->wantsJson()) {
+            if ($request->wantsJson() || $request->ajax()) {
                 return response()->json(['success' => true, 'player' => $player]);
             }
 
             return back()->with('success', "{$player->name} is now on stage!");
         } catch (DomainException $e) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+            }
+
             return back()->withErrors(['stage' => $e->getMessage()]);
         }
     }
@@ -128,12 +142,16 @@ class AuctionController extends Controller
         try {
             $result = $this->auctionService->sellPlayer((int) $request->input('player_id'));
 
-            if ($request->wantsJson()) {
+            if ($request->wantsJson() || $request->ajax()) {
                 return response()->json($result);
             }
 
             return back()->with('success', 'Player sold successfully!');
         } catch (DomainException $e) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+            }
+
             return back()->withErrors(['sell' => $e->getMessage()]);
         }
     }
@@ -152,12 +170,16 @@ class AuctionController extends Controller
         try {
             $player = $this->auctionService->markUnsold((int) $request->input('player_id'));
 
-            if ($request->wantsJson()) {
+            if ($request->wantsJson() || $request->ajax()) {
                 return response()->json(['success' => true, 'player' => $player]);
             }
 
             return back()->with('success', "{$player->name} marked as Unsold.");
         } catch (DomainException $e) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+            }
+
             return back()->withErrors(['unsold' => $e->getMessage()]);
         }
     }
@@ -191,7 +213,7 @@ class AuctionController extends Controller
 
         $this->auctionService->resetAuction();
 
-        if ($request->wantsJson()) {
+        if ($request->wantsJson() || $request->ajax()) {
             return response()->json(['success' => true]);
         }
 
@@ -201,10 +223,17 @@ class AuctionController extends Controller
     /**
      * Teams & Squads Overview view.
      */
-    public function teams(Request $request): Response
+    public function teams(Request $request): Response|JsonResponse
     {
         $teams = Team::with(['players.category', 'manager'])->get();
         $categories = Category::orderBy('sort_order')->get();
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'teams' => $teams,
+                'categories' => $categories,
+            ]);
+        }
 
         return Inertia::render('Teams/Index', [
             'teams' => $teams,
@@ -351,13 +380,20 @@ class AuctionController extends Controller
     /**
      * Players Directory & Catalog view.
      */
-    public function players(Request $request): Response
+    public function players(Request $request): Response|JsonResponse
     {
         $categories = Category::orderBy('sort_order')->get();
         $players = Player::with(['category', 'soldToTeam'])
             ->orderBy('category_id')
             ->orderBy('stage_order')
             ->get();
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'players' => $players,
+                'categories' => $categories,
+            ]);
+        }
 
         return Inertia::render('Players/Index', [
             'categories' => $categories,
